@@ -20,32 +20,32 @@ const posts = [
 export default function BlogIndex() {
   return (
     <main className="min-h-screen max-w-3xl mx-auto px-4 py-10">
-      <Link href="/" className="text-purple-400 hover:text-purple-300 text-sm mb-6 inline-block">
-        &larr; Back to Game
+      <Link href="/" className="text-ink underline decoration-yellow decoration-2 underline-offset-4 hover:bg-yellow-soft text-sm mb-6 inline-block">
+        &larr; Back to the game
       </Link>
 
-      <h1 className="text-4xl font-bold text-white mb-2">Blog</h1>
-      <p className="text-gray-400 mb-10">Behind the scenes of building Muse x402.</p>
+      <h1 className="text-4xl font-bold text-ink mb-2">Blog</h1>
+      <p className="text-muted mb-10">Behind the scenes of building Muse x402.</p>
 
       <div className="space-y-6">
         {posts.map((post) => (
           <Link
             key={post.slug}
             href={`/blog/${post.slug}`}
-            className="block bg-gray-800 border border-gray-700 rounded-xl p-6 hover:border-purple-500 transition-colors group"
+            className="block bg-paper card !shadow-none border border-line rounded-[var(--radius-card)] p-6 hover:border-ink transition-colors group"
           >
             <div className="flex flex-wrap gap-2 mb-3">
               {post.tags.map((tag) => (
-                <span key={tag} className="text-xs bg-purple-900/50 text-purple-300 px-2 py-0.5 rounded-full">
+                <span key={tag} className="text-xs bg-yellow-soft text-gold px-2 py-0.5 rounded-full">
                   {tag}
                 </span>
               ))}
             </div>
-            <h2 className="text-xl font-bold text-white group-hover:text-purple-300 transition-colors mb-2">
+            <h2 className="text-xl font-bold text-ink group-hover:underline decoration-yellow transition-colors mb-2">
               {post.title}
             </h2>
-            <p className="text-gray-400 text-sm leading-relaxed mb-3">{post.description}</p>
-            <p className="text-gray-500 text-xs">{post.date}</p>
+            <p className="text-muted text-sm leading-relaxed mb-3">{post.description}</p>
+            <p className="text-muted text-xs">{post.date}</p>
           </Link>
         ))}
       </div>

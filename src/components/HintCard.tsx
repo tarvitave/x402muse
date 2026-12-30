@@ -8,19 +8,25 @@ import { useWalletSession } from '@/lib/useWalletSession';
 
 interface HintCardProps {
   hint: Hint;
+  index: number;
   onUnlock: (id: string, content: string) => void;
+  /** Shown on the button, e.g. "−1 point" in the daily game. */
+  pointCost?: string;
+  disabled?: boolean;
 }
 
-export default function HintCard({ hint, onUnlock }: HintCardProps) {
+export default function HintCard({ hint, index, onUnlock, pointCost, disabled }: HintCardProps) {
   const [unlockedContent, setUnlockedContent] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { connection } = useConnection();
   const { publicKey, sendTransaction } = useWallet();
   const { ensureSession } = useWalletSession();
 
   const handleUnlock = async () => {
+    setError(null);
     if (!publicKey) {
-      alert('Please connect your wallet first.');
+      setError('Connect a wallet to open hints.');
       return;
     }
     setIsLoading(true);
@@ -72,40 +78,39 @@ export default function HintCard({ hint, onUnlock }: HintCardProps) {
       }
     } catch (error) {
       console.error('Unlock failed:', error);
-      alert('Failed to unlock hint. See console for details.');
+      setError('That hint could not be opened. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
   const isUnlocked = unlockedContent !== null || !hint.isLocked;
+  const price = `${hint.costSol} SOL`;
 
   return (
-    <div className={`p-4 border rounded-lg ${isUnlocked ? 'border-yellow-400' : 'border-gray-600'}`}>
-      <div className="flex justify-between items-center">
-        <span className="text-lg">{hint.label}</span>
-        {isUnlocked ? (
-          <span className="text-yellow-400">🔓</span>
-        ) : (
-          <span className="text-gray-400">🔒</span>
-        )}
+    <div className={`rounded-[var(--radius-card)] border p-4 transition-colors ${isUnlocked ? 'border-yellow bg-yellow-soft/60' : 'border-line bg-paper'}`}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="label">Hint {index + 1}</span>
+        <span className={`label ${isUnlocked ? '!text-gold' : ''}`}>{isUnlocked ? 'Open' : 'Locked'}</span>
       </div>
-      <div className="mt-2">
-        {isUnlocked ? (
-          <p className="text-gray-800">{unlockedContent || hint.content}</p>
-        ) : (
-          <p className="text-gray-400">********</p>
-        )}
-      </div>
-      {!isUnlocked && (
+      <p className="mt-1 font-semibold">{hint.label}</p>
+      {isUnlocked ? (
+        <p className="mt-1 text-[15px]">{unlockedContent || hint.content}</p>
+      ) : (
         <button
           onClick={handleUnlock}
-          disabled={isLoading}
-          className="mt-4 w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded disabled:bg-gray-500"
+          disabled={isLoading || disabled}
+          className="btn btn-ghost w-full mt-3 !py-2 text-sm"
         >
-          {isLoading ? 'Processing...' : `Unlock (${hint.costSol} SOL)`}
+          {isLoading ? 'Opening…' : (
+            <>
+              Open hint
+              <span className="font-mono text-xs text-muted">{price}{pointCost ? ` · ${pointCost}` : ''}</span>
+            </>
+          )}
         </button>
       )}
+      {error && <p className="mt-2 text-sm text-red">{error}</p>}
     </div>
   );
 }

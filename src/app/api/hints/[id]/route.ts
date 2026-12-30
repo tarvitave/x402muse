@@ -3,15 +3,15 @@ import { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { Connection, PublicKey, LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { getWalletSession } from '@/lib/session';
-import { currentWeekStart } from '@/lib/answerMatch';
+import { currentDayStart } from '@/lib/answerMatch';
 
-// Record that this player opened the hint this week (counts against their points).
+// Record that this player opened the hint today (counts against their points).
 async function recordUnlock(userId: string, hintId: string, paintingId: string) {
-  const weekStart = currentWeekStart();
+  const periodStart = currentDayStart();
   await prisma.hintUnlock.upsert({
-    where: { userId_hintId_weekStart: { userId, hintId, weekStart } },
+    where: { userId_hintId_periodStart: { userId, hintId, periodStart } },
     update: {},
-    create: { userId, hintId, paintingId, weekStart },
+    create: { userId, hintId, paintingId, periodStart },
   });
 }
 
@@ -32,9 +32,9 @@ export async function GET(
     return NextResponse.json({ error: 'Hint not found' }, { status: 404 });
   }
 
-  // Already opened this week: show it again without charging twice.
+  // Already opened today: show it again without charging twice.
   const already = await prisma.hintUnlock.findUnique({
-    where: { userId_hintId_weekStart: { userId: wallet, hintId: hint.id, weekStart: currentWeekStart() } },
+    where: { userId_hintId_periodStart: { userId: wallet, hintId: hint.id, periodStart: currentDayStart() } },
   });
   if (already) {
     return NextResponse.json({ content: hint.content });

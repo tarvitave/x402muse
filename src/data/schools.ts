@@ -3,7 +3,7 @@ import { Painting } from '@/lib/types';
 export const schools: Painting[] = [
   {
     id: 'school-harvard',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Harvard_University_shield.svg/600px-Harvard_University_shield.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Harvard_University_shield.svg/500px-Harvard_University_shield.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Harvard',
     title: 'Harvard University',
@@ -19,7 +19,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-mit',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/MIT_logo.svg/600px-MIT_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/MIT_logo_2003-2023.svg/500px-MIT_logo_2003-2023.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'MIT',
     title: 'Massachusetts Institute of Technology',
@@ -35,7 +35,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-stanford',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Seal_of_Leland_Stanford_Junior_University.svg/600px-Seal_of_Leland_Stanford_Junior_University.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Seal_of_Leland_Stanford_Junior_University.svg/500px-Seal_of_Leland_Stanford_Junior_University.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Stanford',
     title: 'Stanford University',
@@ -51,7 +51,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-yale',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Yale_University_Shield_1.svg/600px-Yale_University_Shield_1.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Yale_University_Shield_1.svg/500px-Yale_University_Shield_1.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Yale',
     title: 'Yale University',
@@ -67,7 +67,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-princeton',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Princeton_seal.svg/600px-Princeton_seal.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Princeton_seal.svg/500px-Princeton_seal.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Princeton',
     title: 'Princeton University',
@@ -115,7 +115,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-uchicago',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/University_of_Chicago_shield.svg/600px-University_of_Chicago_shield.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/en/thumb/7/79/University_of_Chicago_shield.svg/500px-University_of_Chicago_shield.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'UChicago',
     title: 'University of Chicago',
@@ -131,7 +131,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-duke',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Duke_Blue_Devils_logo.svg/600px-Duke_Blue_Devils_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Duke_Blue_Devils_logo.svg/500px-Duke_Blue_Devils_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Duke',
     title: 'Duke University',
@@ -147,7 +147,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-jhu',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Johns_Hopkins_University_Logo.svg/600px-Johns_Hopkins_University_Logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/en/thumb/f/fb/Johns_Hopkins_University_logo.svg/500px-Johns_Hopkins_University_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Johns Hopkins',
     title: 'Johns Hopkins University',
@@ -163,7 +163,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-northwestern',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Northwestern_Wildcats_logo.svg/600px-Northwestern_Wildcats_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Northwestern_Wildcats_logo.svg/500px-Northwestern_Wildcats_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Northwestern',
     title: 'Northwestern University',
@@ -179,7 +179,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-dartmouth',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Dartmouth_College_shield.svg/600px-Dartmouth_College_shield.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/en/thumb/e/e4/Dartmouth_College_shield.svg/500px-Dartmouth_College_shield.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Dartmouth',
     title: 'Dartmouth College',
@@ -195,7 +195,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-brown',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Brown_University_Logo.svg/600px-Brown_University_Logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Brown_University_old_logo.svg/500px-Brown_University_old_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Brown',
     title: 'Brown University',
@@ -211,7 +211,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-cornell',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Cornell_University_seal.svg/600px-Cornell_University_seal.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Cornell_University_seal.svg/500px-Cornell_University_seal.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Cornell',
     title: 'Cornell University',
@@ -227,7 +227,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-rice',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Rice_Owls_logo.svg/600px-Rice_Owls_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Rice_Owls_logo.svg/500px-Rice_Owls_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Rice',
     title: 'Rice University',
@@ -243,7 +243,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-vanderbilt',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Vanderbilt_Commodores_logo.svg/600px-Vanderbilt_Commodores_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Vanderbilt_Commodores_logo.svg/500px-Vanderbilt_Commodores_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Vanderbilt',
     title: 'Vanderbilt University',
@@ -259,7 +259,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-notredame',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Notre_Dame_Fighting_Irish_logo.svg/600px-Notre_Dame_Fighting_Irish_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Notre_Dame_Fighting_Irish_logo.svg/500px-Notre_Dame_Fighting_Irish_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Notre Dame',
     title: 'University of Notre Dame',
@@ -275,7 +275,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-georgetown',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Georgetown_Hoyas_logo.svg/600px-Georgetown_Hoyas_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Georgetown_Hoyas_logo.svg/500px-Georgetown_Hoyas_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Georgetown',
     title: 'Georgetown University',
@@ -291,7 +291,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-cmu',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Carnegie_Mellon_wordmark.svg/600px-Carnegie_Mellon_wordmark.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Carnegie_Mellon_wordmark.svg/500px-Carnegie_Mellon_wordmark.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Carnegie Mellon',
     title: 'Carnegie Mellon University',
@@ -307,7 +307,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-ucla',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/UCLA_Bruins_primary_logo.svg/600px-UCLA_Bruins_primary_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/UCLA_Bruins_primary_logo.svg/500px-UCLA_Bruins_primary_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'UCLA',
     title: 'University of California, Los Angeles',
@@ -323,7 +323,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-berkeley',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Seal_of_University_of_California%2C_Berkeley.svg/600px-Seal_of_University_of_California%2C_Berkeley.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Seal_of_University_of_California%2C_Berkeley.svg/500px-Seal_of_University_of_California%2C_Berkeley.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'UC Berkeley',
     title: 'University of California, Berkeley',
@@ -339,7 +339,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-umich',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Seal_of_the_University_of_Michigan.svg/600px-Seal_of_the_University_of_Michigan.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Seal_of_the_University_of_Michigan.svg/500px-Seal_of_the_University_of_Michigan.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Michigan',
     title: 'University of Michigan',
@@ -355,7 +355,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-uva',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/University_of_Virginia_Rotunda_logo.svg/600px-University_of_Virginia_Rotunda_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/University_of_Virginia_Rotunda_logo.svg/500px-University_of_Virginia_Rotunda_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'UVA',
     title: 'University of Virginia',
@@ -371,7 +371,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-unc',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/North_Carolina_Tar_Heels_logo.svg/600px-North_Carolina_Tar_Heels_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/North_Carolina_Tar_Heels_logo.svg/500px-North_Carolina_Tar_Heels_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'UNC',
     title: 'University of North Carolina at Chapel Hill',
@@ -387,7 +387,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-gatech',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Georgia_Tech_Yellow_Jackets_logo.svg/600px-Georgia_Tech_Yellow_Jackets_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Georgia_Tech_Yellow_Jackets_logo.svg/500px-Georgia_Tech_Yellow_Jackets_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Georgia Tech',
     title: 'Georgia Institute of Technology',
@@ -403,7 +403,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-utaustin',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Texas_Longhorns_logo.svg/600px-Texas_Longhorns_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Texas_Longhorns_logo.svg/500px-Texas_Longhorns_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'UT Austin',
     title: 'University of Texas at Austin',
@@ -419,7 +419,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-wisconsin',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Wisconsin_Badgers_logo.svg/600px-Wisconsin_Badgers_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Wisconsin_Badgers_logo.svg/500px-Wisconsin_Badgers_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Wisconsin',
     title: 'University of Wisconsin-Madison',
@@ -435,7 +435,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-ohiostate',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Ohio_State_Buckeyes_logo.svg/600px-Ohio_State_Buckeyes_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Ohio_State_Buckeyes_logo.svg/500px-Ohio_State_Buckeyes_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Ohio State',
     title: 'Ohio State University',
@@ -451,7 +451,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-pennstate',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Penn_State_Nittany_Lions_logo.svg/600px-Penn_State_Nittany_Lions_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/en/thumb/3/3a/Penn_State_Nittany_Lions_logo.svg/500px-Penn_State_Nittany_Lions_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Penn State',
     title: 'Pennsylvania State University',
@@ -467,7 +467,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-uf',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Florida_Gators_logo.svg/600px-Florida_Gators_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Florida_Gators_script_logo.svg/500px-Florida_Gators_script_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Florida',
     title: 'University of Florida',
@@ -499,7 +499,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-bu',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Boston_University_seal.svg/600px-Boston_University_seal.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Boston_University_seal.svg/500px-Boston_University_seal.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Boston University',
     title: 'Boston University',
@@ -515,7 +515,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-usc',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/USC_Trojans_logo.svg/600px-USC_Trojans_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/USC_Trojans_logo.svg/500px-USC_Trojans_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'USC',
     title: 'University of Southern California',
@@ -531,7 +531,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-emory',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Emory_University_Seal.svg/600px-Emory_University_Seal.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/en/thumb/6/63/Emory_University_Seal.svg/500px-Emory_University_Seal.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Emory',
     title: 'Emory University',
@@ -563,7 +563,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-wakeforest',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Wake_Forest_University_Athletic_logo.svg/600px-Wake_Forest_University_Athletic_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Wake_Forest_University_Athletic_logo.svg/500px-Wake_Forest_University_Athletic_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Wake Forest',
     title: 'Wake Forest University',
@@ -595,7 +595,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-clemson',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Clemson_Tigers_logo.svg/600px-Clemson_Tigers_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Clemson_Tigers_logo.svg/500px-Clemson_Tigers_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Clemson',
     title: 'Clemson University',
@@ -611,7 +611,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-uw',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Washington_Huskies_logo.svg/600px-Washington_Huskies_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Washington_Huskies_logo.svg/500px-Washington_Huskies_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'UW',
     title: 'University of Washington',
@@ -627,7 +627,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-purdue',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Purdue_Boilermakers_logo.svg/600px-Purdue_Boilermakers_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Purdue_Boilermakers_logo.svg/500px-Purdue_Boilermakers_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Purdue',
     title: 'Purdue University',
@@ -643,7 +643,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-indiana',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Indiana_Hoosiers_logo.svg/600px-Indiana_Hoosiers_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Indiana_Hoosiers_logo.svg/500px-Indiana_Hoosiers_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Indiana',
     title: 'Indiana University Bloomington',
@@ -659,7 +659,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-uiuc',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Illinois_Fighting_Illini_logo.svg/600px-Illinois_Fighting_Illini_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Illinois_Fighting_Illini_logo.svg/500px-Illinois_Fighting_Illini_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Illinois',
     title: 'University of Illinois Urbana-Champaign',
@@ -675,7 +675,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-msu',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Michigan_State_Athletics_logo.svg/600px-Michigan_State_Athletics_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/en/thumb/a/a7/Michigan_State_Athletics_logo.svg/500px-Michigan_State_Athletics_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Michigan State',
     title: 'Michigan State University',
@@ -691,7 +691,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-iowastate',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Iowa_State_Cyclones_logo.svg/600px-Iowa_State_Cyclones_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Iowa_State_Cyclones_logo.svg/500px-Iowa_State_Cyclones_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Iowa State',
     title: 'Iowa State University',
@@ -707,7 +707,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-asu',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Arizona_State_Sun_Devils_logo.svg/600px-Arizona_State_Sun_Devils_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/en/thumb/0/0a/Arizona_State_Sun_Devils_logo.svg/500px-Arizona_State_Sun_Devils_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Arizona State',
     title: 'Arizona State University',
@@ -723,7 +723,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-tamu',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Texas_A%26M_University_seal.svg/600px-Texas_A%26M_University_seal.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/en/thumb/f/f7/Texas_A%26M_University_seal.svg/500px-Texas_A%26M_University_seal.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Texas A&M',
     title: 'Texas A&M University',
@@ -739,7 +739,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-alabama',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Alabama_Crimson_Tide_logo.svg/600px-Alabama_Crimson_Tide_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Alabama_Crimson_Tide_logo.svg/500px-Alabama_Crimson_Tide_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Alabama',
     title: 'University of Alabama',
@@ -755,7 +755,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-oregon',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Oregon_Ducks_logo.svg/600px-Oregon_Ducks_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Oregon_Ducks_logo.svg/500px-Oregon_Ducks_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Oregon',
     title: 'University of Oregon',
@@ -771,7 +771,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-cuboulder',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Colorado_Buffaloes_logo.svg/600px-Colorado_Buffaloes_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/en/thumb/d/d3/Colorado_Buffaloes_logo.svg/500px-Colorado_Buffaloes_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'CU Boulder',
     title: 'University of Colorado Boulder',
@@ -787,7 +787,7 @@ export const schools: Painting[] = [
   },
   {
     id: 'school-miami',
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Miami_Hurricanes_logo.svg/600px-Miami_Hurricanes_logo.svg.png',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Miami_Hurricanes_logo.svg/500px-Miami_Hurricanes_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
     blurLevel: 'blur(20px)',
     artist: 'Miami',
     title: 'University of Miami',

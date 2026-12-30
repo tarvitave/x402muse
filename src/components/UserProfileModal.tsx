@@ -38,46 +38,47 @@ export default function UserProfileModal({ walletAddress, onSave, onClose }: Pro
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-      <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 w-full max-w-sm">
-        <h2 className="text-xl font-bold mb-1">Welcome to Muse x402</h2>
-        <p className="text-gray-400 text-sm mb-4">Set up your player profile to appear on the leaderboard.</p>
+    <div className="fixed inset-0 bg-ink/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="card !shadow-[var(--shadow-modal)] p-6 w-full max-w-sm">
+        <p className="label mb-1">Player profile</p>
+        <h2 className="text-xl font-bold mb-1">Pick a name for the leaderboard</h2>
+        <p className="text-muted text-sm mb-4">You need a name to score points. Your email is optional and only used for game news.</p>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="block text-sm text-gray-300 mb-1">Name <span className="text-red-400">*</span></label>
+            <label className="block text-sm font-medium mb-1">Name <span className="text-red">*</span></label>
             <input
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white placeholder-gray-400 focus:outline-none focus:border-purple-500"
+              className="input"
               placeholder="Your display name"
               maxLength={50}
             />
           </div>
           <div>
-            <label className="block text-sm text-gray-300 mb-1">Email <span className="text-gray-500">(optional)</span></label>
+            <label className="block text-sm font-medium mb-1">Email <span className="text-muted font-normal">(optional)</span></label>
             <input
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              className="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white placeholder-gray-400 focus:outline-none focus:border-purple-500"
+              className="input"
               placeholder="your@email.com"
             />
           </div>
-          {error && <p className="text-red-400 text-sm">{error}</p>}
+          {error && <p className="text-red text-sm">{error}</p>}
           <div className="flex gap-2 pt-2">
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded disabled:bg-gray-500"
+              className="btn btn-primary flex-1"
             >
-              {saving ? 'Saving...' : 'Save Profile'}
+              {saving ? 'Saving…' : 'Save profile'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-400 hover:text-white border border-gray-600 rounded"
+              className="btn btn-ghost"
             >
-              Skip
+              Not now
             </button>
           </div>
         </form>

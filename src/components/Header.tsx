@@ -8,56 +8,40 @@ import { WalletReadyState } from '@solana/wallet-adapter-base';
 import { MuseWalletName } from '@/lib/wallet/MuseWalletAdapter';
 import { useWalletUIStore } from '@/lib/wallet/walletStore';
 import UserProfileModal from './UserProfileModal';
+import { usePlayerStore } from '@/lib/playerStore';
 
-function MuseLogo() {
+export function MuseLogo({ size = 34 }: { size?: number }) {
+  // Same construction as the KeelSpec mark: ink tile, yellow stroke, white and green dots.
   return (
-    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      {/* Palette body */}
-      <ellipse cx="18" cy="19" rx="14" ry="13" fill="#1e1b4b" stroke="#7c3aed" strokeWidth="1.5"/>
-      {/* Thumb hole */}
-      <ellipse cx="24" cy="28" rx="4" ry="3.5" fill="#111827" stroke="#7c3aed" strokeWidth="1.2"/>
-      {/* Paint dots */}
-      <circle cx="11" cy="14" r="2.8" fill="#f59e0b"/>
-      <circle cx="17" cy="11" r="2.8" fill="#10b981"/>
-      <circle cx="23" cy="13" r="2.8" fill="#3b82f6"/>
-      <circle cx="26" cy="19" r="2.8" fill="#ef4444"/>
-      <circle cx="12" cy="21" r="2.8" fill="#a855f7"/>
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="1.6" y="1.6" width="36.8" height="36.8" rx="9" fill="#191919" />
+      <rect x="9" y="10" width="22" height="20" rx="2.5" fill="none" stroke="#fbcc00" strokeWidth="3.4" />
+      <path d="M12.5 26.5 L18 20.5 L21.5 24 L24.5 21 L28 26.5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="25" cy="15.5" r="2.4" fill="#00b67a" />
     </svg>
   );
 }
 
-function PainterIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M3 17c0-1.1.9-2 2-2h1.5l6-6-1.5-1.5-6 6V15H3v2z" fill="currentColor" opacity="0.9"/>
-      <path d="M14.5 2.5a1.5 1.5 0 0 1 2.12 0l.88.88a1.5 1.5 0 0 1 0 2.12l-1.5 1.5-3-3 1.5-1.5z" fill="currentColor"/>
-      <path d="M11.5 5.5l3 3-6.5 6.5-3-3 6.5-6.5z" fill="currentColor" opacity="0.7"/>
-    </svg>
-  );
-}
-
-function SchoolIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      {/* Cap top */}
-      <polygon points="10,3 19,7.5 10,12 1,7.5" fill="currentColor"/>
-      {/* Left tassel string */}
-      <rect x="9.2" y="7.5" width="1.6" height="6" rx="0.8" fill="currentColor" opacity="0.8"/>
-      {/* Left side of gown */}
-      <path d="M4 9.5v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5L10 12l-6-2.5z" fill="currentColor" opacity="0.65"/>
-    </svg>
-  );
-}
+const NAV = [
+  { href: '/', label: 'Daily five', match: (p: string) => p === '/' },
+  { href: '/painters', label: 'Practice: artists', match: (p: string) => p === '/painters' },
+  { href: '/school', label: 'Practice: schools', match: (p: string) => p === '/school' },
+];
 
 export default function Header() {
   const { wallets, wallet, connected, connecting, publicKey, disconnect, select, connect } = useWallet();
   const openModal = useWalletUIStore((s) => s.openModal);
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownOpen = usePlayerStore((s) => s.walletMenuOpen);
+  const setDropdownOpen = usePlayerStore((s) => s.setWalletMenuOpen);
   const [pendingConnect, setPendingConnect] = useState(false);
-  const [userName, setUserName] = useState<string | null>(null);
-  const [showProfileModal, setShowProfileModal] = useState(false);
+  const userName = usePlayerStore((s) => s.playerName);
+  const setUserName = usePlayerStore((s) => s.setPlayerName);
+  const showProfileModal = usePlayerStore((s) => s.profileOpen);
+  const openProfile = usePlayerStore((s) => s.openProfile);
+  const closeProfile = usePlayerStore((s) => s.closeProfile);
+  const profileSaved = usePlayerStore((s) => s.profileSaved);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMounted(true), []);
@@ -74,7 +58,7 @@ export default function Header() {
     fetch(`/api/users/${address}`)
       .then(res => {
         if (res.status === 404) {
-          setShowProfileModal(true);
+          openProfile();
         } else if (res.ok) {
           return res.json().then((u: { name: string }) => setUserName(u.name));
         }
@@ -137,59 +121,53 @@ export default function Header() {
     : '';
 
   const logo = (
-    <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+    <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="Muse x402 home">
       <MuseLogo />
-      <div>
-        <span className="text-xl font-bold leading-tight group-hover:text-purple-400 transition-colors">Muse x402</span>
-        <p className="text-xs text-gray-400 leading-tight">x402 protocol demo</p>
-      </div>
+      <span className="leading-tight">
+        <span className="block text-[17px] font-bold tracking-tight">Muse x402</span>
+        <span className="block label !text-[10px]">Art trivia · x402 demo</span>
+      </span>
     </Link>
   );
 
   const navLinks = (
-    <nav className="flex items-center gap-1">
-      <Link
-        href="/painters"
-        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
-          pathname === '/painters' || pathname === '/'
-            ? 'bg-purple-600 text-white'
-            : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-        }`}
-      >
-        <PainterIcon />
-        Painters Test
-      </Link>
-      <Link
-        href="/school"
-        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
-          pathname === '/school'
-            ? 'bg-purple-600 text-white'
-            : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-        }`}
-      >
-        <SchoolIcon />
-        School Test
-      </Link>
+    <nav className="flex items-center gap-1 overflow-x-auto" aria-label="Main">
+      {NAV.map((n) => {
+        const active = n.match(pathname);
+        return (
+          <Link
+            key={n.href}
+            href={n.href}
+            aria-current={active ? 'page' : undefined}
+            className={`whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              active ? 'bg-ink text-paper' : 'text-ink/75 hover:bg-cream hover:text-ink'
+            }`}
+          >
+            {n.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 
   if (!mounted) return (
-    <header className="flex justify-between items-center px-4 py-3 bg-gray-900 text-white border-b border-gray-800">
+    <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur border-b border-line"><div className="max-w-6xl mx-auto flex items-center px-4 h-16">
       {logo}
-    </header>
+    </div></header>
   );
 
   return (
-    <header className="flex items-center gap-4 px-4 py-3 bg-gray-900 text-white border-b border-gray-800">
+    <>
+    <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur border-b border-line"><div className="max-w-6xl mx-auto flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2 px-4 py-3">
       {logo}
-      <div className="flex-1 flex justify-center">
+      <div className="order-3 md:order-none w-full md:w-auto md:flex-1 flex md:justify-center">
         {navLinks}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         {connecting && (
           <button
             onClick={() => { localStorage.removeItem('walletName'); disconnect(); window.location.reload(); }}
-            className="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 px-3 rounded-lg"
+            className="btn btn-ghost !py-2 !px-3 text-sm"
           >
             Cancel
           </button>
@@ -198,7 +176,7 @@ export default function Header() {
         {connected && isMuseWallet && (
           <button
             onClick={() => openModal('dashboard')}
-            className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold py-2 px-3 rounded-lg"
+            className="btn btn-ghost !py-2 !px-3 text-sm"
           >
             Manage
           </button>
@@ -207,7 +185,7 @@ export default function Header() {
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold py-2 px-4 rounded-lg flex items-center gap-2"
+            className="btn btn-primary !py-2 !px-4 text-sm"
           >
             {connected ? (
               <>
@@ -219,7 +197,7 @@ export default function Header() {
             ) : connecting ? (
               'Connecting...'
             ) : (
-              'Select Wallet'
+              'Connect wallet'
             )}
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -227,44 +205,44 @@ export default function Header() {
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-50 overflow-hidden">
+            <div className="absolute right-0 mt-2 w-64 card !shadow-[var(--shadow-modal)] z-50 overflow-hidden">
               {connected ? (
                 <>
-                  <div className="px-4 py-3 border-b border-gray-700">
-                    <p className="text-xs text-gray-400">Connected with {wallet?.adapter?.name}</p>
-                    <p className="text-sm font-mono text-purple-400">{shortAddress}</p>
-                    {userName && <p className="text-sm text-white mt-1">{userName}</p>}
+                  <div className="px-4 py-3 border-b border-line bg-cream">
+                    <p className="label">Connected with {wallet?.adapter?.name}</p>
+                    <p className="text-sm font-mono mt-1">{shortAddress}</p>
+                    {userName && <p className="text-sm font-semibold mt-1">{userName}</p>}
                   </div>
                   <button
-                    onClick={() => { setDropdownOpen(false); setShowProfileModal(true); }}
-                    className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-gray-700"
+                    onClick={() => { setDropdownOpen(false); openProfile(); }}
+                    className="w-full text-left px-4 py-3 text-sm hover:bg-cream"
                   >
                     Edit Profile
                   </button>
                   <button
                     onClick={handleDisconnect}
-                    className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-gray-700"
+                    className="w-full text-left px-4 py-3 text-sm text-red hover:bg-red-soft"
                   >
                     Disconnect
                   </button>
                 </>
               ) : (
                 <>
-                  <div className="px-4 py-2 border-b border-gray-700">
-                    <p className="text-xs text-gray-400">Choose a wallet</p>
+                  <div className="px-4 py-2 border-b border-line bg-cream">
+                    <p className="label">Choose a wallet</p>
                   </div>
                   {availableWallets.map((w) => (
                     <button
                       key={w.adapter.name}
                       onClick={() => handleSelect(w.adapter.name)}
-                      className="w-full text-left px-4 py-3 text-sm hover:bg-gray-700 flex items-center gap-3"
+                      className="w-full text-left px-4 py-3 text-sm hover:bg-cream flex items-center gap-3"
                     >
                       <img src={w.adapter.icon} alt="" className="w-6 h-6 rounded" />
                       <span>{w.adapter.name}</span>
                     </button>
                   ))}
                   {availableWallets.length === 0 && (
-                    <p className="px-4 py-3 text-sm text-gray-500">No wallets found</p>
+                    <p className="px-4 py-3 text-sm text-muted">No wallets found</p>
                   )}
                 </>
               )}
@@ -273,13 +251,15 @@ export default function Header() {
         </div>
       </div>
 
+    </div></header>
+      {/* Outside the header: its backdrop blur would otherwise trap the fixed-position pop-up. */}
       {showProfileModal && publicKey && (
         <UserProfileModal
           walletAddress={publicKey.toBase58()}
-          onSave={(name) => { setUserName(name); setShowProfileModal(false); }}
-          onClose={() => setShowProfileModal(false)}
+          onSave={(name) => profileSaved(name)}
+          onClose={closeProfile}
         />
       )}
-    </header>
+    </>
   );
 }

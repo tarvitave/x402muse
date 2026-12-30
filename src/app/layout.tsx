@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import SolanaProvider from "@/components/SolanaProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PageTracker from "@/components/PageTracker";
 
-const inter = Inter({ subsets: ["latin"] });
+const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex-sans" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
 
 const siteUrl = 'https://x402muse.com';
 
@@ -69,11 +70,11 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.className} bg-gray-900 text-white`}>
+      <body className={`${plexSans.variable} ${plexMono.variable} font-sans bg-paper text-ink min-h-screen flex flex-col`}>
         <SolanaProvider>
           <PageTracker />
           <Header />
-          {children}
+          <div className="flex-1">{children}</div>
           <Footer />
         </SolanaProvider>
       </body>

@@ -9,12 +9,21 @@ async function runSafe(prisma, label, fn) {
   }
 }
 
+// Adds a column only if it is missing, so restarts don't log "duplicate column" errors.
+async function addColumn(prisma, table, column, definition) {
+  await runSafe(prisma, `${table}.${column} migration`, async () => {
+    const cols = await prisma.$queryRawUnsafe(`PRAGMA table_info("${table}")`);
+    if (cols.some((c) => c.name === column)) return;
+    await prisma.$executeRawUnsafe(`ALTER TABLE "${table}" ADD COLUMN "${column}" ${definition}`);
+  });
+}
+
 async function init() {
   const prisma = new PrismaClient();
   try {
     // Enable WAL mode for better crash recovery and checkpoint any pending WAL data
-    await prisma.$executeRawUnsafe(`PRAGMA journal_mode=WAL`);
-    await prisma.$executeRawUnsafe(`PRAGMA wal_checkpoint(TRUNCATE)`);
+    await prisma.$queryRawUnsafe(`PRAGMA journal_mode=WAL`);
+    await prisma.$queryRawUnsafe(`PRAGMA wal_checkpoint(TRUNCATE)`);
   } catch (e) {
     console.error('DB init error [WAL setup]:', e.message);
   }
@@ -46,9 +55,7 @@ async function init() {
   `));
 
   // Migrate: add category column if missing (for existing DBs)
-  await runSafe(prisma, 'Painting.category migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "Painting" ADD COLUMN "category" TEXT NOT NULL DEFAULT 'painting'`)
-  );
+  await addColumn(prisma, 'Painting', 'category', `TEXT NOT NULL DEFAULT 'painting'`);
 
   await runSafe(prisma, 'User', () => prisma.$executeRawUnsafe(`
     CREATE TABLE IF NOT EXISTS "User" (
@@ -176,22 +183,12 @@ async function init() {
   );
 
   // Migrations: add columns that may be missing on existing DBs
-  await runSafe(prisma, 'MailingListContact.bounceType migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "MailingListContact" ADD COLUMN "bounceType" TEXT`)
-  );
-  await runSafe(prisma, 'MailingListContact.bouncedAt migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "MailingListContact" ADD COLUMN "bouncedAt" DATETIME`)
-  );
-  await runSafe(prisma, 'MailingListContact.unsubscribed migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "MailingListContact" ADD COLUMN "unsubscribed" BOOLEAN NOT NULL DEFAULT false`)
-  );
-  await runSafe(prisma, 'MailingListContact.unsubscribedAt migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "MailingListContact" ADD COLUMN "unsubscribedAt" DATETIME`)
-  );
+  await addColumn(prisma, 'MailingListContact', 'bounceType', `TEXT`);
+  await addColumn(prisma, 'MailingListContact', 'bouncedAt', `DATETIME`);
+  await addColumn(prisma, 'MailingListContact', 'unsubscribed', `BOOLEAN NOT NULL DEFAULT false`);
+  await addColumn(prisma, 'MailingListContact', 'unsubscribedAt', `DATETIME`);
   // SQLite does not allow UNIQUE on ALTER TABLE ADD COLUMN — add plain column then add unique index separately
-  await runSafe(prisma, 'MailingListContact.unsubscribeToken migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "MailingListContact" ADD COLUMN "unsubscribeToken" TEXT`)
-  );
+  await addColumn(prisma, 'MailingListContact', 'unsubscribeToken', `TEXT`);
   await runSafe(prisma, 'MailingListContact.unsubscribeToken unique index', () =>
     prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "MailingListContact_unsubscribeToken_key" ON "MailingListContact" ("unsubscribeToken") WHERE "unsubscribeToken" IS NOT NULL`)
   );
@@ -208,46 +205,24 @@ async function init() {
       );
     }
   });
-  await runSafe(prisma, 'EmailSend.bounceType migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "bounceType" TEXT`)
-  );
-  await runSafe(prisma, 'EmailCampaign.name migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailCampaign" ADD COLUMN "name" TEXT`)
-  );
+  await addColumn(prisma, 'EmailSend', 'bounceType', `TEXT`);
+  await addColumn(prisma, 'EmailCampaign', 'name', `TEXT`);
   await runSafe(prisma, 'EmailSend.idx_sentAt', () =>
     prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "EmailSend_sentAt_idx" ON "EmailSend" ("sentAt")`)
   );
   // SES event tracking columns
-  await runSafe(prisma, 'EmailSend.sesMessageId migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "sesMessageId" TEXT`)
-  );
+  await addColumn(prisma, 'EmailSend', 'sesMessageId', `TEXT`);
   await runSafe(prisma, 'EmailSend.sesMessageId index', () =>
     prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "EmailSend_sesMessageId_idx" ON "EmailSend" ("sesMessageId")`)
   );
-  await runSafe(prisma, 'EmailSend.delivered migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "delivered" BOOLEAN NOT NULL DEFAULT false`)
-  );
-  await runSafe(prisma, 'EmailSend.deliveredAt migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "deliveredAt" DATETIME`)
-  );
-  await runSafe(prisma, 'EmailSend.opened migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "opened" BOOLEAN NOT NULL DEFAULT false`)
-  );
-  await runSafe(prisma, 'EmailSend.openedAt migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "openedAt" DATETIME`)
-  );
-  await runSafe(prisma, 'EmailSend.clicked migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "clicked" BOOLEAN NOT NULL DEFAULT false`)
-  );
-  await runSafe(prisma, 'EmailSend.clickedAt migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "clickedAt" DATETIME`)
-  );
-  await runSafe(prisma, 'EmailSend.complained migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "complained" BOOLEAN NOT NULL DEFAULT false`)
-  );
-  await runSafe(prisma, 'EmailSend.complainedAt migration', () =>
-    prisma.$executeRawUnsafe(`ALTER TABLE "EmailSend" ADD COLUMN "complainedAt" DATETIME`)
-  );
+  await addColumn(prisma, 'EmailSend', 'delivered', `BOOLEAN NOT NULL DEFAULT false`);
+  await addColumn(prisma, 'EmailSend', 'deliveredAt', `DATETIME`);
+  await addColumn(prisma, 'EmailSend', 'opened', `BOOLEAN NOT NULL DEFAULT false`);
+  await addColumn(prisma, 'EmailSend', 'openedAt', `DATETIME`);
+  await addColumn(prisma, 'EmailSend', 'clicked', `BOOLEAN NOT NULL DEFAULT false`);
+  await addColumn(prisma, 'EmailSend', 'clickedAt', `DATETIME`);
+  await addColumn(prisma, 'EmailSend', 'complained', `BOOLEAN NOT NULL DEFAULT false`);
+  await addColumn(prisma, 'EmailSend', 'complainedAt', `DATETIME`);
   console.log('Mailing tables ready');
 
   // Server-side game rounds: one per player, painting and week. Guesses, hints and
@@ -295,6 +270,27 @@ async function init() {
     prisma.$executeRawUnsafe(`UPDATE "Hint" SET "costSol" = 0.00001 WHERE "costSol" > 0.00001`)
   );
 
+  // Museum facts on each painting, for hints, feedback and the reveal card.
+  for (const col of ['dateDisplay', 'nationality', 'lifespan', 'style', 'medium', 'museumUrl']) {
+    await addColumn(prisma, 'Painting', col, 'TEXT');
+  }
+  await addColumn(prisma, 'Painting', 'year', 'INTEGER');
+  await addColumn(prisma, 'Hint', 'position', 'INTEGER NOT NULL DEFAULT 0');
+
+  // Daily game: sharpening steps and the points a round earned.
+  await addColumn(prisma, 'GameRound', 'sharpen', 'INTEGER NOT NULL DEFAULT 0');
+  await addColumn(prisma, 'GameRound', 'points', 'INTEGER');
+
+  // The five paintings of each day, fixed once chosen so everyone plays the same set.
+  await runSafe(prisma, 'DailySet', () => prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "DailySet" (
+      "day" DATETIME NOT NULL PRIMARY KEY,
+      "number" INTEGER NOT NULL,
+      "paintingIds" TEXT NOT NULL,
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `));
+
   // Log existing data counts for diagnostics
   try {
     const users = await prisma.$queryRawUnsafe(`SELECT COUNT(*) as count FROM "User"`);
@@ -308,7 +304,7 @@ async function init() {
 
   // Final WAL checkpoint to ensure all data is flushed to main DB file
   await runSafe(prisma, 'final WAL checkpoint', () =>
-    prisma.$executeRawUnsafe(`PRAGMA wal_checkpoint(TRUNCATE)`)
+    prisma.$queryRawUnsafe(`PRAGMA wal_checkpoint(TRUNCATE)`)
   );
   console.log('Database tables initialized successfully');
 

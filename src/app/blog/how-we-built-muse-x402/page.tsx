@@ -16,7 +16,7 @@ export const metadata = {
 function DevDeployDiagram() {
   return (
     <figure className="my-10">
-      <figcaption className="text-sm text-gray-400 mb-4 text-center font-medium uppercase tracking-wide">
+      <figcaption className="text-sm text-muted mb-4 text-center font-medium uppercase tracking-wide">
         Development → Deployment Pipeline
       </figcaption>
       <svg
@@ -82,7 +82,7 @@ function DevDeployDiagram() {
 function MonitoringDiagram() {
   return (
     <figure className="my-10">
-      <figcaption className="text-sm text-gray-400 mb-4 text-center font-medium uppercase tracking-wide">
+      <figcaption className="text-sm text-muted mb-4 text-center font-medium uppercase tracking-wide">
         Monitoring &amp; Observability Stack
       </figcaption>
       <svg
@@ -138,7 +138,7 @@ function MonitoringDiagram() {
 export default function BlogPost() {
   return (
     <main className="min-h-screen max-w-3xl mx-auto px-4 py-10">
-      <Link href="/blog" className="text-purple-400 hover:text-purple-300 text-sm mb-6 inline-block">
+      <Link href="/blog" className="text-ink underline decoration-yellow decoration-2 underline-offset-4 hover:bg-yellow-soft text-sm mb-6 inline-block">
         &larr; Back to Blog
       </Link>
 
@@ -146,52 +146,52 @@ export default function BlogPost() {
       <div className="mb-8">
         <div className="flex flex-wrap gap-2 mb-4">
           {['Claude Code', 'GitHub Actions', 'Digital Ocean', 'Next.js', 'Solana'].map((tag) => (
-            <span key={tag} className="text-xs bg-purple-900/50 text-purple-300 px-2 py-0.5 rounded-full">
+            <span key={tag} className="text-xs bg-yellow-soft text-gold px-2 py-0.5 rounded-full">
               {tag}
             </span>
           ))}
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-white leading-tight mb-3">
+        <h1 className="text-3xl md:text-4xl font-bold text-ink leading-tight mb-3">
           How We Built Muse x402 with Claude Code, GitHub &amp; Digital Ocean
         </h1>
-        <p className="text-gray-400 text-sm">March 6, 2026 · 8 min read</p>
+        <p className="text-muted text-sm">March 6, 2026 · 8 min read</p>
       </div>
 
-      <div className="prose prose-invert prose-sm max-w-none space-y-8 text-gray-300">
+      <div className="prose  prose-sm max-w-none space-y-8 text-ink/80">
 
         {/* Intro */}
         <section>
-          <p className="text-lg text-gray-200 leading-relaxed">
+          <p className="text-lg text-ink leading-relaxed">
             Muse x402 is a web3 trivia game where players guess famous paintings and university mascots,
             paying tiny Solana micropayments to unlock hints. The entire project — from first commit to
-            live deployment — was built using <strong className="text-white">Claude Code inside VSCode</strong>,
-            with every push automatically deployed to <strong className="text-white">Digital Ocean</strong> via
+            live deployment — was built using <strong className="text-ink">Claude Code inside VSCode</strong>,
+            with every push automatically deployed to <strong className="text-ink">Digital Ocean</strong> via
             GitHub Actions. Here&apos;s how it all fits together.
           </p>
         </section>
 
         {/* The Stack */}
         <section>
-          <h2 className="text-2xl font-bold text-white mb-3">The Tech Stack</h2>
+          <h2 className="text-2xl font-bold text-ink mb-3">The Tech Stack</h2>
           <p>
             Before diving into the workflow, here&apos;s what Muse x402 is built on:
           </p>
           <ul className="list-disc pl-6 space-y-1 mt-3">
-            <li><strong className="text-white">Next.js 15</strong> — React framework handling both the frontend and API routes</li>
-            <li><strong className="text-white">Prisma + SQLite</strong> — database ORM with a lightweight SQLite file on the server</li>
-            <li><strong className="text-white">Solana Web3.js</strong> — for wallet connections and on-chain micropayments</li>
-            <li><strong className="text-white">Tailwind CSS</strong> — utility-first styling, dark theme throughout</li>
-            <li><strong className="text-white">x402 Payment Protocol</strong> — HTTP 402 Payment Required flow for hint unlocking</li>
+            <li><strong className="text-ink">Next.js 15</strong> — React framework handling both the frontend and API routes</li>
+            <li><strong className="text-ink">Prisma + SQLite</strong> — database ORM with a lightweight SQLite file on the server</li>
+            <li><strong className="text-ink">Solana Web3.js</strong> — for wallet connections and on-chain micropayments</li>
+            <li><strong className="text-ink">Tailwind CSS</strong> — utility-first styling, dark theme throughout</li>
+            <li><strong className="text-ink">x402 Payment Protocol</strong> — HTTP 402 Payment Required flow for hint unlocking</li>
           </ul>
         </section>
 
         {/* Claude Code section */}
         <section>
-          <h2 className="text-2xl font-bold text-white mb-3">Writing Code with Claude Code</h2>
+          <h2 className="text-2xl font-bold text-ink mb-3">Writing Code with Claude Code</h2>
           <p>
             Almost every file in this project was written, edited, or reviewed inside{' '}
-            <strong className="text-white">VSCode</strong> using the{' '}
-            <strong className="text-white">Claude Code extension</strong> — Anthropic&apos;s official AI coding
+            <strong className="text-ink">VSCode</strong> using the{' '}
+            <strong className="text-ink">Claude Code extension</strong> — Anthropic&apos;s official AI coding
             assistant. Claude Code runs directly in the terminal as a CLI and integrates natively with the
             VSCode editor, giving it full visibility into the entire codebase at once.
           </p>
@@ -204,7 +204,7 @@ export default function BlogPost() {
           <p className="mt-3">
             What made it especially powerful was Claude Code&apos;s ability to hold the full context of the
             project — it understood how{' '}
-            <code className="bg-gray-800 px-1.5 py-0.5 rounded text-purple-300 text-xs">HintCard.tsx</code> talked
+            <code className="font-mono bg-cream border border-line px-1.5 py-0.5 rounded text-xs">HintCard.tsx</code> talked
             to the hints API, which talked to Prisma, which talked to the database — without needing everything
             re-explained each time. Complex multi-file changes that would have taken hours were done in minutes.
           </p>
@@ -212,13 +212,13 @@ export default function BlogPost() {
 
         {/* Git workflow */}
         <section>
-          <h2 className="text-2xl font-bold text-white mb-3">From VSCode to GitHub</h2>
+          <h2 className="text-2xl font-bold text-ink mb-3">From VSCode to GitHub</h2>
           <p>
             Once a feature was working locally, committing it was a one-line command. Claude Code would often
             draft the commit message too — summarising exactly what changed and why. Commits were pushed
-            directly to the <code className="bg-gray-800 px-1.5 py-0.5 rounded text-purple-300 text-xs">main</code> branch
-            on the <strong className="text-white">GitHub repository</strong>{' '}
-            (<code className="bg-gray-800 px-1.5 py-0.5 rounded text-purple-300 text-xs">tarvitave/x402muse</code>).
+            directly to the <code className="font-mono bg-cream border border-line px-1.5 py-0.5 rounded text-xs">main</code> branch
+            on the <strong className="text-ink">GitHub repository</strong>{' '}
+            (<code className="font-mono bg-cream border border-line px-1.5 py-0.5 rounded text-xs">tarvitave/x402muse</code>).
           </p>
           <p className="mt-3">
             The repository acts as the single source of truth. Pull requests were used for larger features,
@@ -232,17 +232,17 @@ export default function BlogPost() {
 
         {/* GitHub Actions */}
         <section>
-          <h2 className="text-2xl font-bold text-white mb-3">GitHub Actions → Digital Ocean</h2>
+          <h2 className="text-2xl font-bold text-ink mb-3">GitHub Actions → Digital Ocean</h2>
           <p>
-            Every push to <code className="bg-gray-800 px-1.5 py-0.5 rounded text-purple-300 text-xs">main</code> triggers
-            a <strong className="text-white">GitHub Actions</strong> workflow automatically. The workflow:
+            Every push to <code className="font-mono bg-cream border border-line px-1.5 py-0.5 rounded text-xs">main</code> triggers
+            a <strong className="text-ink">GitHub Actions</strong> workflow automatically. The workflow:
           </p>
           <ol className="list-decimal pl-6 space-y-2 mt-3">
             <li>Checks out the repository</li>
-            <li>Installs dependencies with <code className="bg-gray-800 px-1.5 py-0.5 rounded text-purple-300 text-xs">npm install</code></li>
+            <li>Installs dependencies with <code className="font-mono bg-cream border border-line px-1.5 py-0.5 rounded text-xs">npm install</code></li>
             <li>Runs the Next.js production build</li>
             <li>Builds a Docker image and pushes it to the container registry</li>
-            <li>Triggers a re-deploy on <strong className="text-white">Digital Ocean App Platform</strong></li>
+            <li>Triggers a re-deploy on <strong className="text-ink">Digital Ocean App Platform</strong></li>
           </ol>
           <p className="mt-4">
             Digital Ocean&apos;s App Platform handles the heavy lifting from there — spinning up the new
@@ -250,7 +250,7 @@ export default function BlogPost() {
             (a SQLite file on a persistent volume) is preserved across deploys.
           </p>
           <p className="mt-3">
-            The whole pipeline — from <code className="bg-gray-800 px-1.5 py-0.5 rounded text-purple-300 text-xs">git push</code> to
+            The whole pipeline — from <code className="font-mono bg-cream border border-line px-1.5 py-0.5 rounded text-xs">git push</code> to
             live on the internet — takes about 90 seconds. Fast enough that we&apos;d push a tweak, refresh the
             browser, and it was there.
           </p>
@@ -258,37 +258,37 @@ export default function BlogPost() {
 
         {/* Monitoring */}
         <section>
-          <h2 className="text-2xl font-bold text-white mb-3">Keeping the Lights On: Monitoring</h2>
+          <h2 className="text-2xl font-bold text-ink mb-3">Keeping the Lights On: Monitoring</h2>
           <p>
             A game with live Solana payments needs reliable uptime monitoring. Two tools keep tabs on Muse x402:
           </p>
 
           <MonitoringDiagram />
 
-          <h3 className="text-lg font-semibold text-white mt-4 mb-2">
-            <a href="https://osvue.com" target="_blank" rel="noopener noreferrer" className="text-yellow-400 hover:text-yellow-300">
+          <h3 className="text-lg font-semibold text-ink mt-4 mb-2">
+            <a href="https://osvue.com" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">
               osvue.com
             </a>
             {' '}— Uptime &amp; Performance
           </h3>
           <p>
-            Osvue monitors <strong className="text-white">x402muse.com</strong> from multiple regions, alerting
+            Osvue monitors <strong className="text-ink">x402muse.com</strong> from multiple regions, alerting
             immediately if the site goes down or response times spike. It also tracks historical uptime and
             gives a public-facing status page. For a payment-enabled game where players expect instant
             responses, even a 30-second outage needs to be caught fast.
           </p>
 
-          <h3 className="text-lg font-semibold text-white mt-5 mb-2">
-            <a href="https://nocodeapi.com" target="_blank" rel="noopener noreferrer" className="text-green-400 hover:text-green-300">
+          <h3 className="text-lg font-semibold text-ink mt-5 mb-2">
+            <a href="https://nocodeapi.com" target="_blank" rel="noopener noreferrer" className="text-green hover:underline">
               nocodeapi.com
             </a>
             {' '}— API Health
           </h3>
           <p>
             Nocodeapi monitors the individual API endpoints —{' '}
-            <code className="bg-gray-800 px-1.5 py-0.5 rounded text-purple-300 text-xs">/api/paintings</code>,{' '}
-            <code className="bg-gray-800 px-1.5 py-0.5 rounded text-purple-300 text-xs">/api/schools</code>,{' '}
-            <code className="bg-gray-800 px-1.5 py-0.5 rounded text-purple-300 text-xs">/api/hints/[id]</code> — making
+            <code className="font-mono bg-cream border border-line px-1.5 py-0.5 rounded text-xs">/api/paintings</code>,{' '}
+            <code className="font-mono bg-cream border border-line px-1.5 py-0.5 rounded text-xs">/api/schools</code>,{' '}
+            <code className="font-mono bg-cream border border-line px-1.5 py-0.5 rounded text-xs">/api/hints/[id]</code> — making
             sure each one is returning the right status codes and response times. It catches issues like a slow
             database query or a broken external image URL before players notice.
           </p>
@@ -296,7 +296,7 @@ export default function BlogPost() {
 
         {/* What Claude Code changed */}
         <section>
-          <h2 className="text-2xl font-bold text-white mb-3">What AI-Assisted Development Actually Feels Like</h2>
+          <h2 className="text-2xl font-bold text-ink mb-3">What AI-Assisted Development Actually Feels Like</h2>
           <p>
             The honest answer: it feels like having a senior developer available at any time who has read
             every file in the codebase. You describe what you want, it proposes a solution and explains the
@@ -317,7 +317,7 @@ export default function BlogPost() {
 
         {/* Conclusion */}
         <section>
-          <h2 className="text-2xl font-bold text-white mb-3">Wrapping Up</h2>
+          <h2 className="text-2xl font-bold text-ink mb-3">Wrapping Up</h2>
           <p>
             The full stack — VSCode + Claude Code for development, GitHub for version control, GitHub Actions
             for CI/CD, Digital Ocean for hosting, osvue.com for uptime monitoring, and nocodeapi.com for
@@ -326,7 +326,7 @@ export default function BlogPost() {
           </p>
           <p className="mt-3">
             If you want to try the game, head to{' '}
-            <Link href="/" className="text-purple-400 hover:text-purple-300">
+            <Link href="/" className="text-ink underline decoration-yellow decoration-2 underline-offset-4 hover:bg-yellow-soft">
               x402muse.com
             </Link>
             . Connect a Solana wallet, guess a painting or a school logo, and see the x402 payment flow
@@ -337,8 +337,8 @@ export default function BlogPost() {
       </div>
 
       {/* Footer nav */}
-      <div className="mt-12 pt-6 border-t border-gray-800">
-        <Link href="/blog" className="text-purple-400 hover:text-purple-300 text-sm">
+      <div className="mt-12 pt-6 border-t border-line">
+        <Link href="/blog" className="text-ink underline decoration-yellow decoration-2 underline-offset-4 hover:bg-yellow-soft text-sm">
           &larr; All posts
         </Link>
       </div>

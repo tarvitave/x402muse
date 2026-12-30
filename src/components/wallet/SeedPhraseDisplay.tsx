@@ -10,9 +10,9 @@ export default function SeedPhraseDisplay({ words }: SeedPhraseDisplayProps) {
       {words.map((word, i) => (
         <div
           key={i}
-          className="bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm font-mono"
+          className="bg-paper border border-line rounded px-3 py-2 text-sm font-mono"
         >
-          <span className="text-gray-500 mr-2">{i + 1}.</span>
+          <span className="text-muted mr-2">{i + 1}.</span>
           {word}
         </div>
       ))}
