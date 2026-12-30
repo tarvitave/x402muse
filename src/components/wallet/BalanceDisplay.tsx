@@ -31,14 +31,14 @@ export default function BalanceDisplay({ publicKey }: BalanceDisplayProps) {
   }, [fetchBalance]);
 
   return (
-    <div className="bg-gray-900 rounded-lg p-4 text-center">
-      <p className="text-gray-400 text-sm mb-1">Balance</p>
+    <div className="bg-paper rounded-lg p-4 text-center">
+      <p className="text-muted text-sm mb-1">Balance</p>
       {loading ? (
-        <p className="text-lg text-gray-500">Loading...</p>
+        <p className="text-lg text-muted">Loading...</p>
       ) : balance !== null ? (
-        <p className="text-2xl font-bold text-white">{balance.toFixed(4)} SOL</p>
+        <p className="text-2xl font-bold text-ink">{balance.toFixed(4)} SOL</p>
       ) : (
-        <p className="text-lg text-red-400">Failed to load</p>
+        <p className="text-lg text-red">Failed to load</p>
       )}
     </div>
   );

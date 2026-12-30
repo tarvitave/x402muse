@@ -72,61 +72,61 @@ export default function FiatOnRamp({ publicKey }: FiatOnRampProps) {
 
       <button
         onClick={() => setView('dashboard')}
-        className="text-gray-400 hover:text-white text-sm flex items-center gap-1"
+        className="text-muted hover:text-ink text-sm flex items-center gap-1"
       >
         ← Back to wallet
       </button>
 
       {status === 'loading' && (
         <div className="flex items-center justify-center py-8">
-          <div className="w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-ink border-t-transparent rounded-full animate-spin" />
         </div>
       )}
 
       {status === 'not_configured' && (
-        <div className="bg-gray-900 border border-gray-700 rounded-lg p-4 text-center space-y-3">
-          <p className="text-yellow-400 text-sm font-semibold">Stripe not configured</p>
-          <p className="text-gray-400 text-xs">Add the following to your GitHub secrets and deploy:</p>
+        <div className="bg-paper border border-line rounded-lg p-4 text-center space-y-3">
+          <p className="text-gold text-sm font-semibold">Stripe not configured</p>
+          <p className="text-muted text-xs">Add the following to your GitHub secrets and deploy:</p>
           <div className="space-y-1">
             {['STRIPE_SECRET_KEY', 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY'].map((v) => (
-              <code key={v} className="block text-xs bg-gray-800 text-purple-300 rounded px-2 py-1">{v}</code>
+              <code key={v} className="block text-xs bg-cream text-gold rounded px-2 py-1">{v}</code>
             ))}
           </div>
         </div>
       )}
 
       {status === 'pending_approval' && (
-        <div className="bg-gray-900 border border-yellow-600/40 rounded-lg p-5 text-center space-y-3">
+        <div className="bg-paper border border-yellow rounded-lg p-5 text-center space-y-3">
           <p className="text-2xl">⏳</p>
-          <p className="text-yellow-400 font-semibold">Stripe Crypto Onramp — Pending Approval</p>
-          <p className="text-gray-400 text-sm">
+          <p className="text-gold font-semibold">Stripe Crypto Onramp — Pending Approval</p>
+          <p className="text-muted text-sm">
             Your Stripe account needs to be approved for the Crypto Onramp feature before purchases can go live.
           </p>
-          <ol className="text-left text-sm text-gray-300 space-y-1 list-decimal list-inside">
-            <li>Go to <span className="text-purple-400">Stripe Dashboard → Products → Crypto Onramp</span></li>
+          <ol className="text-left text-sm text-ink/80 space-y-1 list-decimal list-inside">
+            <li>Go to <span className="text-gold">Stripe Dashboard → Products → Crypto Onramp</span></li>
             <li>Submit the onramp application</li>
             <li>Wait for approval (~48 hours)</li>
           </ol>
-          <p className="text-gray-500 text-xs">Once approved, this widget will activate automatically — no code changes needed.</p>
+          <p className="text-muted text-xs">Once approved, this widget will activate automatically — no code changes needed.</p>
         </div>
       )}
 
       {status === 'error' && (
-        <p className="text-red-400 text-sm">Error: {errorMsg}</p>
+        <p className="text-red text-sm">Error: {errorMsg}</p>
       )}
 
       {status === 'ready' && (
         <>
-          <p className="text-xs text-yellow-400 bg-yellow-400/10 border border-yellow-400/20 rounded px-3 py-2">
+          <p className="text-xs text-gold bg-yellow-soft border border-yellow rounded px-3 py-2">
             In the widget below, select <strong>SOL</strong> as the destination currency and <strong>Solana</strong> as the network.
           </p>
-          <div className="bg-gray-900 border border-gray-700 rounded-lg p-3">
-            <p className="text-xs text-gray-400 mb-1">Your Solana wallet address — paste this into the widget below:</p>
+          <div className="bg-paper border border-line rounded-lg p-3">
+            <p className="text-xs text-muted mb-1">Your Solana wallet address — paste this into the widget below:</p>
             <div className="flex items-center gap-2">
-              <code className="text-xs text-purple-300 font-mono break-all flex-1">{walletAddress}</code>
+              <code className="text-xs text-gold font-mono break-all flex-1">{walletAddress}</code>
               <button
                 onClick={() => navigator.clipboard.writeText(walletAddress)}
-                className="shrink-0 text-xs bg-gray-700 hover:bg-gray-600 text-white px-2 py-1 rounded"
+                className="shrink-0 text-xs bg-cream hover:bg-line text-ink px-2 py-1 rounded"
               >
                 Copy
               </button>

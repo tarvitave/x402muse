@@ -28,6 +28,18 @@ Caddy serves the site from `/etc/caddy/sites/x402muse.com.caddy` and proxies to 
 
 To roll back, tag the saved image as `muse-app:latest` again and run `docker compose up -d`.
 
+## Paintings, schools and the daily five
+
+Paintings come from the Art Institute of Chicago API (its best-known public-domain
+paintings). Logged in as admin, `POST /api/admin/seed` downloads them into `images/` and
+`thumbnails/`, writes four hints each, and retires older paintings (kept for old scores).
+`POST /api/admin/seed-schools` does the same for the school crests. Both are safe to rerun.
+The container runs as uid 1001, so `images/` and `thumbnails/` must be writable by it.
+
+The daily five is picked from active paintings on the first visit of each UTC day and
+then stored in the `DailySet` table, so it never changes during the day. Only daily
+rounds score; practice (`/painters`, `/school`) never does and leaves today's five out.
+
 ## Settings
 
 `SESSION_SECRET` (32+ characters) is required: it signs admin and player sessions.

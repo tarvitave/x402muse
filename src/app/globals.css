@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* KeelSpec palette (keelspec.com site/public/styles.css), shared so both sites read as one family. */
+@theme {
+  --color-ink: #191919;
+  --color-paper: #ffffff;
+  --color-cream: #fffaf0;
+  --color-line: #e7e2d6;
+  --color-line-2: #d6cfbf;
+  --color-muted: #6b6b6b;
+  --color-yellow: #fbcc00;
+  --color-yellow-deep: #e0b600;
+  --color-yellow-soft: #fff4c2;
+  --color-gold: #8a6a00; /* yellow-family text that stays readable on white */
+  --color-green: #00b67a;
+  --color-green-soft: #e3f7ef;
+  --color-red: #e5384f;
+  --color-red-soft: #fde8eb;
+  --color-orange: #ff6b4a;
+  --color-blue: #4a90e2;
+  --color-purple: #b47cff;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-plex-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --radius-card: 14px;
+  --radius-ctl: 10px;
+
+  --shadow-card: 0 1px 2px rgba(25, 25, 25, .05), 0 8px 22px rgba(25, 25, 25, .06);
+  --shadow-lift: 0 2px 4px rgba(25, 25, 25, .05), 0 14px 34px rgba(25, 25, 25, .08);
+  --shadow-modal: 0 24px 60px rgba(25, 25, 25, .18);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-yellow);
+  color: var(--color-ink);
+}
+
+@layer components {
+  /* Small uppercase mono labels, as on keelspec.com ("ST-01", "THE LINE"). */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .card {
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* The yellow highlighter under a headline. */
+  .highlight {
+    background: linear-gradient(transparent 62%, var(--color-yellow) 62%, var(--color-yellow) 92%, transparent 92%);
+    padding: 0 .08em;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border-radius: var(--radius-ctl);
+    padding: .6rem 1.1rem;
+    font-weight: 600;
+    font-size: .95rem;
+    transition: background-color .15s, box-shadow .15s, transform .05s;
+    cursor: pointer;
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+  .btn-primary { background: var(--color-yellow); color: var(--color-ink); box-shadow: 0 1px 0 rgba(25,25,25,.12); }
+  .btn-primary:hover:not(:disabled) { background: var(--color-yellow-deep); }
+
+  .btn-dark { background: var(--color-ink); color: var(--color-paper); }
+  .btn-dark:hover:not(:disabled) { background: #333; }
+
+  .btn-ghost { background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-line-2); }
+  .btn-ghost:hover:not(:disabled) { background: var(--color-cream); }
+
+  .input {
+    width: 100%;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line-2);
+    border-radius: var(--radius-ctl);
+    padding: .65rem .85rem;
+    font-size: 1rem;
+  }
+  .input::placeholder { color: #9a9a9a; }
+  .input:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 3px var(--color-yellow-soft); }
+  .input:disabled { opacity: .5; }
+
+  /* Long-form pages: privacy, terms, blog. */
+  .prose-ks { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem; line-height: 1.7; }
+  .prose-ks h1 { font-size: 2.25rem; font-weight: 700; line-height: 1.15; margin-bottom: .5rem; letter-spacing: -.01em; }
+  .prose-ks h2 { font-size: 1.35rem; font-weight: 700; margin-top: 2.25rem; margin-bottom: .6rem; }
+  .prose-ks h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: .4rem; }
+  .prose-ks p, .prose-ks li { color: #333; }
+  .prose-ks p { margin-bottom: 1rem; }
+  .prose-ks ul { list-style: disc; padding-left: 1.4rem; margin-bottom: 1rem; }
+  .prose-ks ol { list-style: decimal; padding-left: 1.4rem; margin-bottom: 1rem; }
+  .prose-ks a { text-decoration: underline; text-decoration-color: var(--color-yellow); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .prose-ks a:hover { background: var(--color-yellow-soft); }
+  .prose-ks code { font-family: var(--font-mono); font-size: .9em; background: var(--color-cream); border: 1px solid var(--color-line); border-radius: 6px; padding: .1em .35em; }
+  .prose-ks pre { font-family: var(--font-mono); font-size: .85rem; background: var(--color-ink); color: #f1f1f1; border-radius: var(--radius-ctl); padding: 1rem; overflow-x: auto; margin-bottom: 1rem; }
+  .prose-ks pre code { background: none; border: 0; padding: 0; color: inherit; }
 }

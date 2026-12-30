@@ -1,309 +1,214 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useWallet } from '@solana/wallet-adapter-react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Painting, GameMode } from '@/lib/types';
 import HintCard from './HintCard';
-import { useWalletSession } from '@/lib/useWalletSession';
+import ArtFrame from './game/ArtFrame';
+import Dots from './game/Dots';
+import GuessBox, { useArtistNames } from './game/GuessBox';
+import RevealCard, { RevealInfo } from './game/RevealCard';
+
+// Practice play: no points and no wallet needed (hints still use x402 payments).
+// Scoring only happens in the daily five.
 
 const MAX_GUESSES = 5;
-
-interface Reveal { title: string; artist: string; answer: string }
+const BLUR_STEPS = [20, 12, 6, 0];
 
 const MODE_CONFIG = {
   painting: {
     endpoint: '/api/paintings',
-    placeholder: 'Guess the artist...',
-    loadingText: 'Loading masterpiece...',
-    successLabel: (r: Reveal) => `${r.title} by ${r.artist}`,
+    title: <>Practice: name the <span className="highlight">painter.</span></>,
+    intro: 'Unlimited paintings, no points, no wallet needed. Today\u2019s daily five are left out.',
+    placeholder: 'Who painted it? The surname is enough',
+    noun: 'Painting',
   },
   school: {
     endpoint: '/api/schools',
-    placeholder: 'Guess the school...',
-    loadingText: 'Loading challenge...',
-    successLabel: (r: Reveal) => r.title,
+    title: <>Practice: name the <span className="highlight">school.</span></>,
+    intro: 'Guess the university from its blurred crest. No points, no wallet needed.',
+    placeholder: 'Which university is it?',
+    noun: 'Crest',
   },
 };
 
-export function GameContent({ mode, onScoreSubmitted }: { mode: GameMode; onScoreSubmitted?: () => void }) {
-  const { publicKey } = useWallet();
-  const [allItems, setAllItems] = useState<Painting[]>([]);
-  const [currentItem, setCurrentItem] = useState<Painting | null>(null);
-  const [guess, setGuess] = useState('');
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [unlockedHints, setUnlockedHints] = useState<Record<string, string>>({});
-  const [isLoading, setIsLoading] = useState(true);
-  const [guessesLeft, setGuessesLeft] = useState(MAX_GUESSES);
-  const [blurLevel, setBlurLevel] = useState(20);
-  const [hintsUsedCount, setHintsUsedCount] = useState(0);
-  const [reveal, setReveal] = useState<Reveal | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-  const { ensureSession } = useWalletSession();
+function shuffle<T>(items: T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
 
+export function GameContent({ mode }: { mode: GameMode }) {
   const config = MODE_CONFIG[mode];
+  const [queue, setQueue] = useState<Painting[]>([]);
+  const [index, setIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [guessesLeft, setGuessesLeft] = useState(MAX_GUESSES);
+  const [blurStep, setBlurStep] = useState(0);
+  const [reveal, setReveal] = useState<RevealInfo | null>(null);
+  const [solved, setSolved] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [played, setPlayed] = useState({ solved: 0, total: 0 });
+  const artists = useArtistNames(mode === 'painting');
 
   useEffect(() => {
-    // Reset state on mode change
     setIsLoading(true);
-    setCurrentItem(null);
-    setGuess('');
-    setIsCorrect(null);
-    setUnlockedHints({});
-    setGuessesLeft(MAX_GUESSES);
-    setBlurLevel(20);
-    setHintsUsedCount(0);
-    setReveal(null);
-    setNotice(null);
-
     setLoadError(false);
-    fetch(config.endpoint + '?t=' + new Date().getTime())
-      .then((res) => {
-        if (res.ok) return res.json();
-        throw new Error('No data');
-      })
+    fetch(config.endpoint, { cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : Promise.reject()))
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setAllItems(data);
-          const randomIndex = Math.floor(Math.random() * data.length);
-          setCurrentItem(data[randomIndex]);
-        } else {
-          setLoadError(true);
-        }
+        if (Array.isArray(data) && data.length > 0) setQueue(shuffle(data));
+        else setLoadError(true);
       })
       .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false));
-  }, [mode, config.endpoint]);
+  }, [config.endpoint]);
 
-  // Restore this player's round from the server (guesses left, solved, opened hints).
-  const currentId = currentItem?.id;
-  useEffect(() => {
-    if (!currentId || !publicKey) return;
-    let cancelled = false;
-    fetch(`/api/rounds?paintingId=${encodeURIComponent(currentId)}&mode=${mode}`, { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
-      .then(state => {
-        if (cancelled || !state || !state.signedIn) return;
-        setGuessesLeft(state.guessesLeft);
-        setUnlockedHints(state.unlockedHints || {});
-        setHintsUsedCount(Object.keys(state.unlockedHints || {}).length);
-        if (state.reveal) setReveal(state.reveal);
-        if (state.solved) {
-          setIsCorrect(true);
-          setNotice('You already solved this one this week.');
-        }
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [currentId, publicKey, mode]);
+  const current = queue[index];
 
-  if (!isLoading && loadError) {
-    return (
-      <div className="flex justify-center items-center min-h-[50vh]">
-        <div className="text-gray-500">Nothing to play here yet. Please check back soon.</div>
-      </div>
-    );
-  }
+  const resetRound = () => {
+    setGuessesLeft(MAX_GUESSES);
+    setBlurStep(0);
+    setReveal(null);
+    setSolved(false);
+    setMessage(null);
+  };
 
-  if (isLoading || !currentItem) {
-    return (
-      <div className="flex justify-center items-center min-h-[50vh]">
-        <div className="text-gray-500 animate-pulse">{config.loadingText}</div>
-      </div>
-    );
-  }
+  const next = () => {
+    if (queue.length === 0) return;
+    if (reveal) setPlayed(p => ({ solved: p.solved + (solved ? 1 : 0), total: p.total + 1 }));
+    setIndex(i => (i + 1) % queue.length);
+    resetRound();
+  };
 
-  const handleGuess = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = guess.trim();
-    if (!text || submitting) return;
-    setSubmitting(true);
-    setNotice(null);
+  const post = async (payload: Record<string, unknown>) => {
+    const res = await fetch('/api/rounds', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paintingId: current.id, mode, ...payload }),
+    });
+    if (!res.ok) throw new Error();
+    return res.json();
+  };
+
+  const giveUp = async () => {
+    setBusy(true);
     try {
-      // A connected wallet signs in once (a free signature) so the server can score it.
-      if (publicKey) {
-        try {
-          await ensureSession();
-        } catch {
-          setNotice('Sign-in was cancelled, so this guess will not score points.');
-        }
-      }
-      const res = await fetch('/api/rounds', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paintingId: currentItem.id, mode, guess: text }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (res.status === 403 && data.needsProfile) {
-        setNotice('Create your player profile (top right) to score points.');
-        return;
-      }
-      if (!res.ok) {
-        setNotice(data.error || 'Something went wrong. Please try again.');
-        return;
-      }
-
-      if (data.reveal) setReveal(data.reveal);
-      if (data.message) setNotice(data.message);
-
-      if (data.correct || data.solved) {
-        setIsCorrect(true);
-        if (data.scored) {
-          setNotice(`+${data.points} points`);
-          onScoreSubmitted?.();
-        } else if (!data.signedIn) {
-          setNotice('Connect your wallet to score points.');
-        }
-      } else {
-        setIsCorrect(false);
-        if (typeof data.guessesLeft === 'number') {
-          setGuessesLeft(data.guessesLeft);
-        } else {
-          setGuessesLeft((prev) => Math.max(0, prev - 1));
-        }
-      }
+      const data = await post({ giveUp: true });
+      setReveal(data.reveal);
+      setSolved(false);
     } catch {
-      setNotice('Network error. Please try again.');
+      setMessage('Network error. Please try again.');
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   };
 
-  const handleReduceBlur = () => {
-    setBlurLevel((prev) => Math.max(0, prev - 5));
-    setGuessesLeft((prev) => Math.max(0, prev - 1));
-  };
-
-  const handleHintUnlock = (id: string, content: string) => {
-    setUnlockedHints((prev) => ({ ...prev, [id]: content }));
-    setHintsUsedCount((prev) => prev + 1);
-    onScoreSubmitted?.();
-  };
-
-  const handleNext = () => {
-    if (allItems.length <= 1) return;
-    let next: Painting;
-    do {
-      next = allItems[Math.floor(Math.random() * allItems.length)];
-    } while (next.id === currentItem?.id && allItems.length > 1);
-    setCurrentItem(next);
-    setGuess('');
-    setIsCorrect(null);
-    setUnlockedHints({});
-    setGuessesLeft(MAX_GUESSES);
-    setBlurLevel(20);
-    setHintsUsedCount(0);
-    setReveal(null);
-    setNotice(null);
+  const guess = async (text: string) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const data = await post({ guess: text });
+      if (data.correct) {
+        setSolved(true);
+        setReveal(data.reveal);
+        return;
+      }
+      const left = guessesLeft - 1;
+      setGuessesLeft(left);
+      if (left <= 0) {
+        const r = await post({ giveUp: true });
+        setReveal(r.reveal);
+        setMessage('Out of guesses.');
+      } else {
+        setMessage(data.feedback || 'Not this one. Try again.');
+      }
+    } catch {
+      setMessage('Network error. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <div className="flex flex-col md:flex-row gap-8 p-8">
-      <div className="flex-1">
-        <div className="relative w-full h-96">
-          <img
-            src={currentItem.imageUrl}
-            alt={currentItem.title}
-            className="absolute inset-0 w-full h-full object-contain transition-all duration-500"
-            style={{
-                filter: isCorrect ? 'none' : `blur(${blurLevel}px)`
-            }}
-            onError={(e) => {
-              const img = e.currentTarget;
-              if (!img.dataset.fallback) {
-                img.dataset.fallback = '1';
-                img.src = `https://placehold.co/600x400/1f2937/6b7280?text=${encodeURIComponent('?')}`;
-              }
-            }}
-          />
-        </div>
-        {!isCorrect && (
-          <div className="mt-3 flex items-center justify-between">
-            <div className="flex gap-2">
-              <button
-                onClick={handleReduceBlur}
-                disabled={blurLevel <= 0 || guessesLeft <= 0}
-                className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded disabled:bg-gray-500 disabled:cursor-not-allowed"
-              >
-                Less Blur
-              </button>
-              <button
-                onClick={handleNext}
-                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
-              >
-                Skip
-              </button>
-            </div>
-            <span className="text-gray-400 text-sm">
-              {guessesLeft} free {guessesLeft === 1 ? 'guess' : 'guesses'} left
-            </span>
-          </div>
-        )}
-        {isCorrect && (
-          <div className="mt-4 text-center">
-            <h2 className="text-3xl font-bold text-green-400">Correct!</h2>
-            {reveal && <p className="text-xl">{config.successLabel(reveal)}</p>}
-            <button
-              onClick={handleNext}
-              className="mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded"
-            >
-              Next
-            </button>
-          </div>
-        )}
-        <form onSubmit={handleGuess} className="mt-4">
-          <input
-            type="text"
-            value={guess}
-            onChange={(e) => setGuess(e.target.value)}
-            placeholder={config.placeholder}
-            disabled={guessesLeft <= 0 && !isCorrect}
-            className="w-full p-2 bg-gray-800 text-white border border-gray-600 rounded placeholder-gray-400 focus:outline-none focus:border-yellow-500 disabled:opacity-50"
-          />
-          <button
-            type="submit"
-            disabled={(guessesLeft <= 0 && !isCorrect) || submitting || isCorrect === true}
-            className="mt-2 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:bg-gray-500 disabled:cursor-not-allowed"
-          >
-            Submit Guess
-          </button>
-        </form>
-        {isCorrect === false && guessesLeft > 0 && <p className="mt-2 text-red-500">Incorrect guess. Try again!</p>}
-        {notice && <p className="mt-2 text-yellow-400">{notice}</p>}
-        {guessesLeft <= 0 && !isCorrect && (
-          <div className="mt-2">
-            {reveal ? (
-              <p className="text-red-500">No guesses left! The answer is: <span className="font-bold text-yellow-400">{reveal.answer}</span></p>
-            ) : (
-              <p className="text-red-500">No guesses left! Connect your wallet to see answers and score points.</p>
-            )}
-            <button
-              onClick={handleNext}
-              className="mt-3 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded"
-            >
-              Next
-            </button>
-          </div>
-        )}
-      </div>
-      <div className="w-full md:w-1/3">
-        <h3 className="text-2xl font-bold mb-4">Hints</h3>
-        <div className="space-y-4">
-          {currentItem.hints.map((hint) => (
-            <HintCard
-              key={hint.id}
-              hint={{
-                ...hint,
-                isLocked: !unlockedHints[hint.id],
-                content: unlockedHints[hint.id] || '********'
-              }}
-              onUnlock={handleHintUnlock}
+    <main className="max-w-6xl mx-auto px-4">
+      <section className="pt-8 pb-6 sm:pt-12">
+        <p className="label">Practice · no points</p>
+        <h1 className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight leading-[1.05]">{config.title}</h1>
+        <p className="mt-3 text-lg text-ink/75 max-w-2xl">
+          {config.intro}{' '}
+          <Link href="/" className="underline decoration-yellow decoration-2 underline-offset-4">Play the daily five</Link> to score.
+        </p>
+      </section>
+
+      {loadError && <div className="card p-6 text-muted">Nothing to play here yet. Please check back soon.</div>}
+      {isLoading && <div className="card p-6 text-muted animate-pulse">Loading…</div>}
+
+      {current && (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="space-y-4 min-w-0">
+            <ArtFrame
+              src={current.imageUrl}
+              blurPx={reveal ? 0 : BLUR_STEPS[blurStep]}
+              caption={`${config.noun} ${index + 1} of ${queue.length}`}
+              aside={played.total > 0 ? <span className="label">{played.solved}/{played.total} solved</span> : undefined}
             />
-          ))}
+
+            {reveal ? (
+              <RevealCard reveal={reveal} solved={solved} mode={mode}>
+                <button onClick={next} className="btn btn-primary">Next {config.noun.toLowerCase()} →</button>
+              </RevealCard>
+            ) : (
+              <section className="card p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <Dots total={MAX_GUESSES} left={guessesLeft} />
+                    <span className="text-sm text-muted">{guessesLeft} {guessesLeft === 1 ? 'guess' : 'guesses'} left</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setBlurStep(s => Math.min(BLUR_STEPS.length - 1, s + 1))}
+                      disabled={blurStep >= BLUR_STEPS.length - 1}
+                      className="btn btn-ghost !py-1.5 text-sm"
+                    >
+                      Sharpen
+                    </button>
+                    <button onClick={giveUp} disabled={busy} className="btn btn-ghost !py-1.5 text-sm">Show answer</button>
+                    <button onClick={next} className="btn btn-ghost !py-1.5 text-sm">Skip</button>
+                  </div>
+                </div>
+                <GuessBox
+                  onGuess={guess}
+                  busy={busy}
+                  placeholder={config.placeholder}
+                  suggestions={mode === 'painting' ? artists : []}
+                />
+              </section>
+            )}
+
+            {message && (
+              <p role="status" className="rounded-[var(--radius-ctl)] px-4 py-3 text-sm border bg-yellow-soft border-yellow">{message}</p>
+            )}
+          </div>
+
+          <aside className="space-y-4">
+            <section className="card p-4">
+              <h2 className="font-bold mb-3">Hints</h2>
+              <div className="space-y-3">
+                {current.hints.map((hint, idx) => (
+                  <HintCard key={`${current.id}-${hint.id}`} index={idx} hint={hint} onUnlock={() => {}} />
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-muted">Hints are opened with a wallet, using an x402 micropayment.</p>
+            </section>
+          </aside>
         </div>
-      </div>
-    </div>
+      )}
+    </main>
   );
 }

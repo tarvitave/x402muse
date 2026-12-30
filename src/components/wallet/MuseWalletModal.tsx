@@ -172,9 +172,9 @@ export default function MuseWalletModal() {
   if (!isModalOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={handleClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm" onClick={handleClose}>
       <div
-        className="bg-gray-800 border border-gray-700 rounded-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="bg-cream border border-line rounded-[var(--radius-card)] p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -188,23 +188,23 @@ export default function MuseWalletModal() {
             {modalView === 'dashboard' && 'Wallet'}
             {modalView === 'onramp' && 'Add Funds'}
           </h2>
-          <button onClick={handleClose} className="text-gray-400 hover:text-white text-xl">&times;</button>
+          <button onClick={handleClose} className="text-muted hover:text-ink text-xl">&times;</button>
         </div>
 
-        {error && <p className="text-red-400 text-sm mb-3">{error}</p>}
+        {error && <p className="text-red text-sm mb-3">{error}</p>}
 
         {/* Choose View */}
         {modalView === 'choose' && (
           <div className="space-y-3">
             <button
               onClick={() => { resetState(); setView('create'); }}
-              className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 rounded-lg"
+              className="w-full bg-yellow hover:bg-yellow-deep text-ink font-bold py-3 px-4 rounded-lg"
             >
               Create New Wallet
             </button>
             <button
               onClick={() => { resetState(); setView('import'); }}
-              className="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg"
+              className="w-full bg-cream hover:bg-line text-ink font-bold py-3 px-4 rounded-lg"
             >
               Import Existing Wallet
             </button>
@@ -214,7 +214,7 @@ export default function MuseWalletModal() {
         {/* Create View */}
         {modalView === 'create' && (
           <div className="space-y-4">
-            <p className="text-gray-400 text-sm">Set a password to encrypt your wallet.</p>
+            <p className="text-muted text-sm">Set a password to encrypt your wallet.</p>
             <PasswordInput
               value={password}
               onChange={setPassword}
@@ -229,13 +229,13 @@ export default function MuseWalletModal() {
             <button
               onClick={handleCreate}
               disabled={loading}
-              className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg"
+              className="w-full bg-yellow hover:bg-yellow-deep disabled:opacity-50 text-ink font-bold py-3 px-4 rounded-lg"
             >
               {loading ? 'Creating...' : 'Create Wallet'}
             </button>
             <button
               onClick={() => setView('choose')}
-              className="w-full text-gray-400 hover:text-white text-sm"
+              className="w-full text-muted hover:text-ink text-sm"
             >
               Back
             </button>
@@ -245,11 +245,11 @@ export default function MuseWalletModal() {
         {/* Backup View */}
         {modalView === 'backup' && mnemonic && (
           <div className="space-y-4">
-            <p className="text-yellow-400 text-sm font-semibold">
+            <p className="text-gold text-sm font-semibold">
               Write down these 12 words and store them safely. This is the only way to recover your wallet.
             </p>
             <SeedPhraseDisplay words={mnemonic.split(' ')} />
-            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-ink/80 cursor-pointer">
               <input
                 type="checkbox"
                 checked={backupConfirmed}
@@ -261,7 +261,7 @@ export default function MuseWalletModal() {
             <button
               onClick={handleBackupConfirm}
               disabled={!backupConfirmed || loading}
-              className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg"
+              className="w-full bg-yellow hover:bg-yellow-deep disabled:opacity-50 text-ink font-bold py-3 px-4 rounded-lg"
             >
               {loading ? 'Finishing...' : 'Continue'}
             </button>
@@ -271,13 +271,13 @@ export default function MuseWalletModal() {
         {/* Import View */}
         {modalView === 'import' && (
           <div className="space-y-4">
-            <p className="text-gray-400 text-sm">Enter your 12-word seed phrase.</p>
+            <p className="text-muted text-sm">Enter your 12-word seed phrase.</p>
             <textarea
               value={importPhrase}
               onChange={(e) => setImportPhrase(e.target.value)}
               placeholder="word1 word2 word3 ..."
               rows={3}
-              className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white font-mono text-sm resize-none"
+              className="w-full bg-paper border border-line rounded px-3 py-2 text-ink font-mono text-sm resize-none"
             />
             <PasswordInput
               value={password}
@@ -293,13 +293,13 @@ export default function MuseWalletModal() {
             <button
               onClick={handleImport}
               disabled={loading}
-              className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg"
+              className="w-full bg-yellow hover:bg-yellow-deep disabled:opacity-50 text-ink font-bold py-3 px-4 rounded-lg"
             >
               {loading ? 'Importing...' : 'Import Wallet'}
             </button>
             <button
               onClick={() => setView('choose')}
-              className="w-full text-gray-400 hover:text-white text-sm"
+              className="w-full text-muted hover:text-ink text-sm"
             >
               Back
             </button>
@@ -309,7 +309,7 @@ export default function MuseWalletModal() {
         {/* Unlock View */}
         {modalView === 'unlock' && (
           <div className="space-y-4">
-            <p className="text-gray-400 text-sm">
+            <p className="text-muted text-sm">
               Wallet: <span className="font-mono text-xs">{getStoredPublicKey()?.slice(0, 8)}...{getStoredPublicKey()?.slice(-4)}</span>
             </p>
             <PasswordInput
@@ -320,7 +320,7 @@ export default function MuseWalletModal() {
             <button
               onClick={handleUnlock}
               disabled={loading}
-              className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg"
+              className="w-full bg-yellow hover:bg-yellow-deep disabled:opacity-50 text-ink font-bold py-3 px-4 rounded-lg"
             >
               {loading ? 'Unlocking...' : 'Unlock'}
             </button>
@@ -330,11 +330,11 @@ export default function MuseWalletModal() {
         {/* Dashboard View */}
         {modalView === 'dashboard' && publicKey && (
           <div className="space-y-4">
-            <div className="bg-gray-900 rounded-lg p-3">
-              <p className="text-gray-400 text-xs mb-1">Address</p>
+            <div className="bg-paper rounded-lg p-3">
+              <p className="text-muted text-xs mb-1">Address</p>
               <button
                 onClick={() => navigator.clipboard.writeText(publicKey.toBase58())}
-                className="font-mono text-sm text-purple-400 hover:text-purple-300 break-all text-left"
+                className="font-mono text-sm text-gold hover:text-ink break-all text-left"
                 title="Click to copy"
               >
                 {publicKey.toBase58()}
@@ -344,19 +344,19 @@ export default function MuseWalletModal() {
             <BalanceDisplay publicKey={publicKey} />
 
             <div>
-              <h3 className="text-sm font-semibold text-gray-300 mb-2">Recent Transactions</h3>
+              <h3 className="text-sm font-semibold text-ink/80 mb-2">Recent Transactions</h3>
               <TransactionHistory publicKey={publicKey} />
             </div>
 
             <button
               onClick={() => setView('onramp')}
-              className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg"
+              className="w-full bg-green hover:bg-green/90 text-paper font-bold py-2 px-4 rounded-lg"
             >
               Add Funds
             </button>
             <button
               onClick={handleDeleteWallet}
-              className="w-full bg-red-600/20 hover:bg-red-600/30 text-red-400 text-sm py-2 px-4 rounded-lg"
+              className="w-full bg-red-soft hover:bg-red-soft text-red text-sm py-2 px-4 rounded-lg"
             >
               Delete Wallet
             </button>

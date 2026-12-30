@@ -81,20 +81,20 @@ export default function TransactionHistory({ publicKey }: TransactionHistoryProp
   const network = process.env.NEXT_PUBLIC_SOLANA_NETWORK || 'devnet';
   const explorerCluster = network === 'mainnet-beta' ? '' : `?cluster=${network}`;
 
-  if (loading) return <p className="text-gray-500 text-sm">Loading transactions...</p>;
-  if (transactions.length === 0) return <p className="text-gray-500 text-sm">No transactions yet</p>;
+  if (loading) return <p className="text-muted text-sm">Loading transactions...</p>;
+  if (transactions.length === 0) return <p className="text-muted text-sm">No transactions yet</p>;
 
   return (
     <div className="space-y-2 max-h-60 overflow-y-auto">
       {transactions.map((tx) => (
-        <div key={tx.signature} className="bg-gray-900 rounded p-3 flex items-center justify-between text-sm">
+        <div key={tx.signature} className="bg-paper rounded p-3 flex items-center justify-between text-sm">
           <div className="flex items-center gap-2">
-            <span className={tx.type === 'received' ? 'text-green-400' : 'text-red-400'}>
+            <span className={tx.type === 'received' ? 'text-green' : 'text-red'}>
               {tx.type === 'received' ? '+' : '-'}
             </span>
             <span>{(tx.amount / LAMPORTS_PER_SOL).toFixed(4)} SOL</span>
           </div>
-          <div className="flex items-center gap-3 text-gray-400">
+          <div className="flex items-center gap-3 text-muted">
             {tx.blockTime && (
               <span className="text-xs">{formatRelativeTime(tx.blockTime)}</span>
             )}
@@ -102,7 +102,7 @@ export default function TransactionHistory({ publicKey }: TransactionHistoryProp
               href={`https://explorer.solana.com/tx/${tx.signature}${explorerCluster}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-purple-400 hover:text-purple-300 text-xs font-mono"
+              className="text-gold hover:text-ink text-xs font-mono"
             >
               {tx.signature.slice(0, 8)}...
             </a>

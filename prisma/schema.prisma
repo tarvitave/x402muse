@@ -19,6 +19,14 @@ model Painting {
   artist        String
   imageUrl      String
   thumbnailPath String?
+  // Facts from the museum, used for hints, "close" feedback and the reveal card.
+  dateDisplay   String?
+  year          Int?
+  nationality   String?
+  lifespan      String?
+  style         String?
+  medium        String?
+  museumUrl     String?
   active        Boolean  @default(true)
   hints         Hint[]
   createdAt     DateTime @default(now())
@@ -31,6 +39,7 @@ model Hint {
   content    String
   costSol    Float    @default(0.00001)
   isLocked   Boolean  @default(true)
+  position   Int      @default(0) // order shown, weakest hint first
   painting   Painting @relation(fields: [paintingId], references: [id], onDelete: Cascade)
 }
 
@@ -63,29 +72,41 @@ model HintPayment {
   createdAt   DateTime @default(now())
 }
 
+// A player's round on one painting of one daily set. Guesses, sharpening, hints and
+// scoring are decided on the server, never by the browser.
 model GameRound {
-  id         String   @id @default(uuid())
-  userId     String
-  paintingId String
-  mode       String
-  weekStart  DateTime
-  guesses    Int      @default(0)
-  solved     Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id          String   @id @default(uuid())
+  userId      String
+  paintingId  String
+  mode        String
+  periodStart DateTime @map("weekStart") // the day of the daily set
+  guesses     Int      @default(0)
+  sharpen     Int      @default(0)
+  solved      Boolean  @default(false)
+  points      Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  @@unique([userId, paintingId, weekStart])
+  @@unique([userId, paintingId, periodStart])
 }
 
 model HintUnlock {
-  id         String   @id @default(uuid())
-  userId     String
-  hintId     String
-  paintingId String
-  weekStart  DateTime
-  createdAt  DateTime @default(now())
+  id          String   @id @default(uuid())
+  userId      String
+  hintId      String
+  paintingId  String
+  periodStart DateTime @map("weekStart") // the day the hint was opened
+  createdAt   DateTime @default(now())
 
-  @@unique([userId, hintId, weekStart])
+  @@unique([userId, hintId, periodStart])
+}
+
+// The five paintings everyone plays on one UTC day.
+model DailySet {
+  day         DateTime @id
+  number      Int
+  paintingIds String // JSON array, in play order
+  createdAt   DateTime @default(now())
 }
 
 model Payout {
