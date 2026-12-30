@@ -1,7 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { isSnsUrl, verifySnsMessage } from '@/lib/snsVerify';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+// SQLite has no case-insensitive mode in Prisma, so match on lower(email) directly.
+// Emails from SES are lowercased by the caller.
+async function sendIdsFor(sesMessageId: string, email: string): Promise<string[]> {
+  const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "EmailSend" WHERE "sesMessageId" = ${sesMessageId} AND lower("email") = ${email}`;
+  return rows.map(r => r.id);
+}
+
+async function contactsFor(email: string): Promise<Array<{ id: string; bounceType: string | null }>> {
+  return prisma.$queryRaw<Array<{ id: string; bounceType: string | null }>>`
+    SELECT "id", "bounceType" FROM "MailingListContact" WHERE lower("email") = ${email}`;
+}
 
 // POST /api/ses-webhook
 // Receives SNS notifications from AWS SES event publishing.
@@ -15,12 +30,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'invalid json' }, { status: 400 });
   }
 
-  const messageType = (req.headers.get('x-amz-sns-message-type') ?? body['Type']) as string;
+  // Only act on messages signed by Amazon SNS.
+  const verified = await verifySnsMessage(body);
+  if (!verified.ok) {
+    console.warn(`SES webhook: rejected unverified message (${verified.reason})`);
+    return NextResponse.json({ error: 'invalid signature' }, { status: 403 });
+  }
+
+  const messageType = body['Type'] as string;
 
   // ── Subscription confirmation ─────────────────────────────────────────────
   if (messageType === 'SubscriptionConfirmation') {
-    const subscribeUrl = body['SubscribeURL'] as string;
-    if (subscribeUrl) {
+    const subscribeUrl = body['SubscribeURL'];
+    if (isSnsUrl(subscribeUrl)) {
       try {
         await fetch(subscribeUrl);
         console.log('SES webhook: SNS subscription confirmed');
@@ -75,19 +97,17 @@ export async function POST(req: NextRequest) {
 
           for (const email of emails) {
             await prisma.emailSend.updateMany({
-              where: { sesMessageId, email: { equals: email, mode: 'insensitive' } },
+              where: { id: { in: await sendIdsFor(sesMessageId, email) } },
               data: { status: 'failed', bounceType: mapped, error: `SES ${bounceType} bounce` },
             });
-            // Mark the contact record
-            const contact = await prisma.mailingListContact.findFirst({
-              where: { email: { equals: email, mode: 'insensitive' } },
-              select: { id: true, bounceType: true },
-            });
-            if (contact && (mapped === 'hard' || !contact.bounceType)) {
-              await prisma.mailingListContact.update({
-                where: { id: contact.id },
-                data: { bounceType: mapped, bouncedAt: new Date() },
-              });
+            // Mark the contact in every list it belongs to (a hard bounce overrides a soft one)
+            for (const contact of await contactsFor(email)) {
+              if (mapped === 'hard' || !contact.bounceType) {
+                await prisma.mailingListContact.update({
+                  where: { id: contact.id },
+                  data: { bounceType: mapped, bouncedAt: new Date() },
+                });
+              }
             }
           }
           break;
@@ -100,17 +120,14 @@ export async function POST(req: NextRequest) {
 
           for (const email of emails) {
             await prisma.emailSend.updateMany({
-              where: { sesMessageId, email: { equals: email, mode: 'insensitive' } },
+              where: { id: { in: await sendIdsFor(sesMessageId, email) } },
               data: { complained: true, complainedAt: new Date() },
             });
-            // Auto-unsubscribe complainers
-            const contact = await prisma.mailingListContact.findFirst({
-              where: { email: { equals: email, mode: 'insensitive' } },
-              select: { id: true },
-            });
-            if (contact) {
-              await prisma.mailingListContact.update({
-                where: { id: contact.id },
+            // Auto-unsubscribe complainers from every list
+            const ids = (await contactsFor(email)).map(c => c.id);
+            if (ids.length) {
+              await prisma.mailingListContact.updateMany({
+                where: { id: { in: ids } },
                 data: { unsubscribed: true, unsubscribedAt: new Date() },
               });
             }
