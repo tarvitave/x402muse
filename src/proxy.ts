@@ -4,7 +4,7 @@ import { getAdminSession } from '@/lib/session';
 
 // Admin pages and admin APIs need a valid signed admin session. The API routes also
 // check for themselves (requireAdmin), so this is a first line, not the only one.
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === '/admin/login' || pathname.startsWith('/admin/login/')) {
     return NextResponse.next();
