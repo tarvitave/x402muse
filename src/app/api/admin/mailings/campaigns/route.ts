@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { randomUUID } from 'crypto';
+import { requireAdmin } from '@/lib/session';
 
 // GET /api/admin/mailings/campaigns?listId=xxx
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const listId = new URL(req.url).searchParams.get('listId');
     const campaigns = await prisma.emailCampaign.findMany({
@@ -23,6 +27,9 @@ export async function GET(req: NextRequest) {
 
 // POST /api/admin/mailings/campaigns — create campaign
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const { mailingListId, subject, bodyMarkdown, fromName, fromEmail, sendRatePerMinute, name } = await req.json();
     if (!mailingListId || !subject || !bodyMarkdown || !fromEmail) {
@@ -50,6 +57,9 @@ export async function POST(req: NextRequest) {
 
 // PATCH /api/admin/mailings/campaigns?id=xxx — update campaign
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const id = new URL(req.url).searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
@@ -76,6 +86,9 @@ export async function PATCH(req: NextRequest) {
 
 // DELETE /api/admin/mailings/campaigns?id=xxx
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const id = new URL(req.url).searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });

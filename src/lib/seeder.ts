@@ -230,7 +230,7 @@ export async function seedSchools() {
           category: 'school',
           active: true,
           title: s.title,
-          artist: s.artist,
+          artist: s.artist ?? s.title,
           imageUrl: s.imageUrl,
           thumbnailPath: null,
           hints: {

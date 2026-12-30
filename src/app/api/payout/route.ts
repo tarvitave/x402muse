@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
     const secretBytes = bs58.decode(treasurySecret);
     const treasuryKeypair = Keypair.fromSecretKey(secretBytes);
     const connection = new Connection(
-      process.env.SOLANA_RPC_URL ?? 'https://api.devnet.solana.com'
+      process.env.SOLANA_RPC_URL || 'https://api.devnet.solana.com'
     );
 
     const tx = new Transaction().add(

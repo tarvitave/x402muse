@@ -2,63 +2,26 @@
 
 import { useState, useEffect } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
-import { paintings as initialPaintings } from '@/data/paintings';
-import { schools as initialSchools } from '@/data/schools';
 import { Painting, GameMode } from '@/lib/types';
 import HintCard from './HintCard';
+import { useWalletSession } from '@/lib/useWalletSession';
 
-const STOP_WORDS = new Set([
-  'the', 'of', 'at', 'in', 'and', 'a', 'an', 'for', 'to', 'by',
-  'university', 'college', 'institute', 'school',
-]);
+const MAX_GUESSES = 5;
 
-function normalize(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
-}
-
-function getSignificantWords(s: string): string[] {
-  return normalize(s).split(/\s+/).filter(w => w.length > 1 && !STOP_WORDS.has(w));
-}
-
-function isCloseMatch(guess: string, answer: string): boolean {
-  const g = normalize(guess);
-  const a = normalize(answer);
-
-  // Exact match
-  if (g === a) return true;
-
-  // Substring: guess contained in answer or answer contained in guess
-  if (g.length >= 3 && (a.includes(g) || g.includes(a))) return true;
-
-  // Word overlap: if most significant guess words appear in the answer
-  const guessWords = getSignificantWords(guess);
-  const answerWords = getSignificantWords(answer);
-  if (guessWords.length > 0) {
-    const matches = guessWords.filter(w =>
-      answerWords.some(aw => aw.includes(w) || w.includes(aw))
-    );
-    const ratio = matches.length / guessWords.length;
-    // Accept if >=80% of guess words match and at least 1 significant word matched
-    if (ratio >= 0.8 && matches.length >= 1) return true;
-  }
-
-  return false;
-}
+interface Reveal { title: string; artist: string; answer: string }
 
 const MODE_CONFIG = {
   painting: {
     endpoint: '/api/paintings',
     placeholder: 'Guess the artist...',
     loadingText: 'Loading masterpiece...',
-    successLabel: (item: Painting) => `${item.title} by ${item.artist}`,
-    revealLabel: (item: Painting) => item.answer,
+    successLabel: (r: Reveal) => `${r.title} by ${r.artist}`,
   },
   school: {
     endpoint: '/api/schools',
     placeholder: 'Guess the school...',
     loadingText: 'Loading challenge...',
-    successLabel: (item: Painting) => item.title,
-    revealLabel: (item: Painting) => item.answer,
+    successLabel: (r: Reveal) => r.title,
   },
 };
 
@@ -70,9 +33,14 @@ export function GameContent({ mode, onScoreSubmitted }: { mode: GameMode; onScor
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [unlockedHints, setUnlockedHints] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
-  const [guessesLeft, setGuessesLeft] = useState(5);
+  const [guessesLeft, setGuessesLeft] = useState(MAX_GUESSES);
   const [blurLevel, setBlurLevel] = useState(20);
   const [hintsUsedCount, setHintsUsedCount] = useState(0);
+  const [reveal, setReveal] = useState<Reveal | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const { ensureSession } = useWalletSession();
 
   const config = MODE_CONFIG[mode];
 
@@ -83,10 +51,13 @@ export function GameContent({ mode, onScoreSubmitted }: { mode: GameMode; onScor
     setGuess('');
     setIsCorrect(null);
     setUnlockedHints({});
-    setGuessesLeft(5);
+    setGuessesLeft(MAX_GUESSES);
     setBlurLevel(20);
     setHintsUsedCount(0);
+    setReveal(null);
+    setNotice(null);
 
+    setLoadError(false);
     fetch(config.endpoint + '?t=' + new Date().getTime())
       .then((res) => {
         if (res.ok) return res.json();
@@ -97,27 +68,43 @@ export function GameContent({ mode, onScoreSubmitted }: { mode: GameMode; onScor
           setAllItems(data);
           const randomIndex = Math.floor(Math.random() * data.length);
           setCurrentItem(data[randomIndex]);
-        } else if (mode === 'painting') {
-          setAllItems(initialPaintings);
-          setCurrentItem(initialPaintings[0]);
-        } else if (mode === 'school') {
-          setAllItems(initialSchools);
-          const randomIndex = Math.floor(Math.random() * initialSchools.length);
-          setCurrentItem(initialSchools[randomIndex]);
+        } else {
+          setLoadError(true);
         }
       })
-      .catch(() => {
-        if (mode === 'painting') {
-          setAllItems(initialPaintings);
-          setCurrentItem(initialPaintings[0]);
-        } else if (mode === 'school') {
-          setAllItems(initialSchools);
-          const randomIndex = Math.floor(Math.random() * initialSchools.length);
-          setCurrentItem(initialSchools[randomIndex]);
-        }
-      })
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false));
   }, [mode, config.endpoint]);
+
+  // Restore this player's round from the server (guesses left, solved, opened hints).
+  const currentId = currentItem?.id;
+  useEffect(() => {
+    if (!currentId || !publicKey) return;
+    let cancelled = false;
+    fetch(`/api/rounds?paintingId=${encodeURIComponent(currentId)}&mode=${mode}`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(state => {
+        if (cancelled || !state || !state.signedIn) return;
+        setGuessesLeft(state.guessesLeft);
+        setUnlockedHints(state.unlockedHints || {});
+        setHintsUsedCount(Object.keys(state.unlockedHints || {}).length);
+        if (state.reveal) setReveal(state.reveal);
+        if (state.solved) {
+          setIsCorrect(true);
+          setNotice('You already solved this one this week.');
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [currentId, publicKey, mode]);
+
+  if (!isLoading && loadError) {
+    return (
+      <div className="flex justify-center items-center min-h-[50vh]">
+        <div className="text-gray-500">Nothing to play here yet. Please check back soon.</div>
+      </div>
+    );
+  }
 
   if (isLoading || !currentItem) {
     return (
@@ -127,30 +114,60 @@ export function GameContent({ mode, onScoreSubmitted }: { mode: GameMode; onScor
     );
   }
 
-  const submitScore = (paintingId: string, hintsUsed: number) => {
-    if (!publicKey) return;
-    fetch('/api/scores', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId: publicKey.toBase58(),
-        paintingId,
-        mode,
-        hintsUsed,
-      }),
-    })
-      .then(() => onScoreSubmitted?.())
-      .catch(() => {});
-  };
-
-  const handleGuess = (e: React.FormEvent) => {
+  const handleGuess = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isCloseMatch(guess.trim(), currentItem.answer)) {
-      setIsCorrect(true);
-      submitScore(currentItem.id, hintsUsedCount);
-    } else {
-      setIsCorrect(false);
-      setGuessesLeft((prev) => Math.max(0, prev - 1));
+    const text = guess.trim();
+    if (!text || submitting) return;
+    setSubmitting(true);
+    setNotice(null);
+    try {
+      // A connected wallet signs in once (a free signature) so the server can score it.
+      if (publicKey) {
+        try {
+          await ensureSession();
+        } catch {
+          setNotice('Sign-in was cancelled, so this guess will not score points.');
+        }
+      }
+      const res = await fetch('/api/rounds', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paintingId: currentItem.id, mode, guess: text }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 403 && data.needsProfile) {
+        setNotice('Create your player profile (top right) to score points.');
+        return;
+      }
+      if (!res.ok) {
+        setNotice(data.error || 'Something went wrong. Please try again.');
+        return;
+      }
+
+      if (data.reveal) setReveal(data.reveal);
+      if (data.message) setNotice(data.message);
+
+      if (data.correct || data.solved) {
+        setIsCorrect(true);
+        if (data.scored) {
+          setNotice(`+${data.points} points`);
+          onScoreSubmitted?.();
+        } else if (!data.signedIn) {
+          setNotice('Connect your wallet to score points.');
+        }
+      } else {
+        setIsCorrect(false);
+        if (typeof data.guessesLeft === 'number') {
+          setGuessesLeft(data.guessesLeft);
+        } else {
+          setGuessesLeft((prev) => Math.max(0, prev - 1));
+        }
+      }
+    } catch {
+      setNotice('Network error. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -175,9 +192,11 @@ export function GameContent({ mode, onScoreSubmitted }: { mode: GameMode; onScor
     setGuess('');
     setIsCorrect(null);
     setUnlockedHints({});
-    setGuessesLeft(5);
+    setGuessesLeft(MAX_GUESSES);
     setBlurLevel(20);
     setHintsUsedCount(0);
+    setReveal(null);
+    setNotice(null);
   };
 
   return (
@@ -225,7 +244,7 @@ export function GameContent({ mode, onScoreSubmitted }: { mode: GameMode; onScor
         {isCorrect && (
           <div className="mt-4 text-center">
             <h2 className="text-3xl font-bold text-green-400">Correct!</h2>
-            <p className="text-xl">{config.successLabel(currentItem)}</p>
+            {reveal && <p className="text-xl">{config.successLabel(reveal)}</p>}
             <button
               onClick={handleNext}
               className="mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded"
@@ -245,16 +264,21 @@ export function GameContent({ mode, onScoreSubmitted }: { mode: GameMode; onScor
           />
           <button
             type="submit"
-            disabled={guessesLeft <= 0 && !isCorrect}
+            disabled={(guessesLeft <= 0 && !isCorrect) || submitting || isCorrect === true}
             className="mt-2 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:bg-gray-500 disabled:cursor-not-allowed"
           >
             Submit Guess
           </button>
         </form>
         {isCorrect === false && guessesLeft > 0 && <p className="mt-2 text-red-500">Incorrect guess. Try again!</p>}
+        {notice && <p className="mt-2 text-yellow-400">{notice}</p>}
         {guessesLeft <= 0 && !isCorrect && (
           <div className="mt-2">
-            <p className="text-red-500">No guesses left! The answer is: <span className="font-bold text-yellow-400">{config.revealLabel(currentItem)}</span></p>
+            {reveal ? (
+              <p className="text-red-500">No guesses left! The answer is: <span className="font-bold text-yellow-400">{reveal.answer}</span></p>
+            ) : (
+              <p className="text-red-500">No guesses left! Connect your wallet to see answers and score points.</p>
+            )}
             <button
               onClick={handleNext}
               className="mt-3 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded"

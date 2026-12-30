@@ -1,30 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { NextResponse } from 'next/server';
 
-export async function POST(req: NextRequest) {
-  const { userId, paintingId, mode, hintsUsed } = await req.json();
-
-  if (!userId || !paintingId || !mode) {
-    return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
-  }
-
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
-  }
-
-  const safeHintsUsed = Math.max(0, parseInt(hintsUsed) || 0);
-  const points = Math.max(1, 10 - safeHintsUsed);
-
-  const score = await prisma.score.create({
-    data: {
-      userId,
-      paintingId,
-      mode,
-      points,
-      hintsUsed: safeHintsUsed,
-    },
-  });
-
-  return NextResponse.json({ score });
+// Scores are no longer accepted from the browser. They are awarded by the server
+// when a signed-in player solves a round: see /api/rounds.
+export async function POST() {
+  return NextResponse.json(
+    { error: 'Scores are recorded by the server when you solve a round (POST /api/rounds).' },
+    { status: 410 },
+  );
 }

@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { seedSchools } from '@/lib/seeder';
+import { requireAdmin } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-export async function POST() {
+export async function POST(req: Request) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     console.log('Starting school seed process...');
     const result = await seedSchools();

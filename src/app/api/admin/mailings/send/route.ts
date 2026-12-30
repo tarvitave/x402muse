@@ -3,10 +3,14 @@ import prisma from '@/lib/prisma';
 import { randomUUID } from 'crypto';
 import nodemailer from 'nodemailer';
 import { marked } from 'marked';
+import { requireAdmin } from '@/lib/session';
 
 // GET /api/admin/mailings/send?campaignId=xxx[&failures=1] — get send status + bounce counts
 // Add &failures=1 to also return the list of failed sends with error details
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   const params = new URL(req.url).searchParams;
   const campaignId = params.get('campaignId');
   const includeFailures = params.get('failures') === '1';
@@ -48,6 +52,9 @@ export async function GET(req: NextRequest) {
 // POST /api/admin/mailings/send
 // Body: { campaignId, action: 'start' | 'pause' | 'resume', includeSoftBounces?: boolean }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   const { campaignId, action, includeSoftBounces = false } = await req.json();
   if (!campaignId || !action) {
     return NextResponse.json({ error: 'campaignId and action required' }, { status: 400 });

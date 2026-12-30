@@ -59,8 +59,33 @@ model HintPayment {
   userId      String
   hintId      String
   amountSol   Float
-  txSignature String
+  txSignature String   @unique
   createdAt   DateTime @default(now())
+}
+
+model GameRound {
+  id         String   @id @default(uuid())
+  userId     String
+  paintingId String
+  mode       String
+  weekStart  DateTime
+  guesses    Int      @default(0)
+  solved     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, paintingId, weekStart])
+}
+
+model HintUnlock {
+  id         String   @id @default(uuid())
+  userId     String
+  hintId     String
+  paintingId String
+  weekStart  DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, hintId, weekStart])
 }
 
 model Payout {
