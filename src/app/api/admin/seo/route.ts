@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,10 +20,9 @@ interface SeoResult {
 }
 
 export async function GET(req: NextRequest) {
-  const adminSession = req.cookies.get('admin_session');
-  if (!adminSession) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
 
   const baseUrl = req.nextUrl.origin;
   const pages = ['/', '/painters', '/school', '/privacy', '/terms'];

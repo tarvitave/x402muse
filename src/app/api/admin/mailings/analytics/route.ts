@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { requireAdmin } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +10,9 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 
 // GET /api/admin/mailings/analytics?days=30
 export async function GET(req: Request) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   const days = Math.max(1, Math.min(365, parseInt(new URL(req.url).searchParams.get('days') ?? '30')));
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 

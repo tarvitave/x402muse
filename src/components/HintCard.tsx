@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { SystemProgram, Transaction, PublicKey, ComputeBudgetProgram } from '@solana/web3.js';
 import { Hint } from '@/lib/types';
+import { useWalletSession } from '@/lib/useWalletSession';
 
 interface HintCardProps {
   hint: Hint;
@@ -15,6 +16,7 @@ export default function HintCard({ hint, onUnlock }: HintCardProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { connection } = useConnection();
   const { publicKey, sendTransaction } = useWallet();
+  const { ensureSession } = useWalletSession();
 
   const handleUnlock = async () => {
     if (!publicKey) {
@@ -24,6 +26,8 @@ export default function HintCard({ hint, onUnlock }: HintCardProps) {
     setIsLoading(true);
 
     try {
+      // Hints are tied to a signed-in wallet so payments and hints used are counted.
+      await ensureSession();
       const response = await fetch(`/api/hints/${hint.id}`);
 
       if (response.status === 402) {
@@ -49,7 +53,6 @@ export default function HintCard({ hint, onUnlock }: HintCardProps) {
         const retryResponse = await fetch(`/api/hints/${hint.id}`, {
           headers: {
             'X-Payment-Signature': signature,
-            'X-User-Id': publicKey.toBase58(),
           },
         });
 

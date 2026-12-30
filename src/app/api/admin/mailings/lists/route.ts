@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { randomUUID } from 'crypto';
+import { requireAdmin } from '@/lib/session';
 
 // GET /api/admin/mailings/lists — list all mailing lists with contact counts
-export async function GET() {
+export async function GET(req: Request) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const lists = await prisma.mailingList.findMany({
       orderBy: { createdAt: 'desc' },
@@ -20,6 +24,9 @@ export async function GET() {
 
 // POST /api/admin/mailings/lists — create a new mailing list
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const contentType = req.headers.get('content-type') ?? '';
 
@@ -95,6 +102,9 @@ export async function POST(req: NextRequest) {
 
 // PATCH /api/admin/mailings/lists?id=xxx — update list name/description
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const id = new URL(req.url).searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
@@ -115,6 +125,9 @@ export async function PATCH(req: NextRequest) {
 
 // DELETE /api/admin/mailings/lists?id=xxx
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const id = new URL(req.url).searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });

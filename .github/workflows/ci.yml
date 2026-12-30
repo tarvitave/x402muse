@@ -1,0 +1,82 @@
+name: CI
+
+# The app runs on the Hetzner server x402demos and is deployed by hand (see DEPLOY.md).
+# This workflow only checks the code; it does not deploy anywhere.
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Install Dependencies
+      run: npm ci --legacy-peer-deps
+
+    - name: Check for Known Vulnerabilities (npm audit)
+      run: |
+        echo "=== Dependency Vulnerability Scan ==="
+        # Run npm audit, capture output. Only fail on critical/high.
+        AUDIT_OUTPUT=$(npm audit --json 2>/dev/null || true)
+
+        CRITICAL=$(echo "$AUDIT_OUTPUT" | jq '.metadata.vulnerabilities.critical // 0')
+        HIGH=$(echo "$AUDIT_OUTPUT" | jq '.metadata.vulnerabilities.high // 0')
+        MODERATE=$(echo "$AUDIT_OUTPUT" | jq '.metadata.vulnerabilities.moderate // 0')
+
+        echo "Critical: $CRITICAL"
+        echo "High: $HIGH"
+        echo "Moderate: $MODERATE"
+
+        if [ "$CRITICAL" -gt 0 ]; then
+          echo ""
+          echo "::error::Found $CRITICAL critical vulnerability(ies) in dependencies. Blocking deployment."
+          npm audit --audit-level=critical 2>/dev/null || true
+          exit 1
+        fi
+
+        if [ "$HIGH" -gt 0 ]; then
+          echo ""
+          echo "::warning::Found $HIGH high severity vulnerability(ies) in dependencies."
+          npm audit --audit-level=high 2>/dev/null || true
+        fi
+
+        echo "No critical dependency vulnerabilities. Proceeding."
+
+    - name: Run Security Linting (Semgrep)
+      uses: returntocorp/semgrep-action@v1
+      with:
+        config: >-
+          p/javascript
+          p/typescript
+          p/nodejs
+          p/owasp-top-ten
+      env:
+        SEMGREP_RULES: p/javascript p/typescript p/nodejs p/owasp-top-ten
+      continue-on-error: true
+
+  build:
+    name: Type-check and build
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - run: npm ci --legacy-peer-deps
+    - run: npx prisma generate
+      env:
+        DATABASE_URL: file:./ci.db
+    - run: npx tsc --noEmit
+    - run: npm run build
+      env:
+        DATABASE_URL: file:./ci.db

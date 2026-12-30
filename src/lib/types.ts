@@ -4,9 +4,10 @@ export interface Painting {
   id: string;
   imageUrl: string;
   blurLevel: string;
-  artist: string;
+  // Never sent to the browser before the round is over; see /api/rounds.
+  artist?: string;
   title: string;
-  answer: string;
+  answer?: string;
   category?: GameMode;
   hints: Hint[];
 }

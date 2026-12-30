@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useWalletSession } from '@/lib/useWalletSession';
 
 interface Props {
   walletAddress: string;
@@ -13,12 +14,15 @@ export default function UserProfileModal({ walletAddress, onSave, onClose }: Pro
   const [email, setEmail] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const { ensureSession } = useWalletSession();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) { setError('Name is required'); return; }
     setSaving(true);
     try {
+      // Prove wallet ownership (one free signature) before saving the profile.
+      await ensureSession();
       const res = await fetch(`/api/users/${walletAddress}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },

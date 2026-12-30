@@ -250,6 +250,46 @@ async function init() {
   );
   console.log('Mailing tables ready');
 
+  // Server-side game rounds: one per player, painting and week. Guesses, hints and
+  // scoring are decided here, never by the browser.
+  await runSafe(prisma, 'GameRound', () => prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "GameRound" (
+      "id" TEXT NOT NULL PRIMARY KEY,
+      "userId" TEXT NOT NULL,
+      "paintingId" TEXT NOT NULL,
+      "mode" TEXT NOT NULL,
+      "weekStart" DATETIME NOT NULL,
+      "guesses" INTEGER NOT NULL DEFAULT 0,
+      "solved" BOOLEAN NOT NULL DEFAULT false,
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `));
+  await runSafe(prisma, 'GameRound.unique', () =>
+    prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "GameRound_userId_paintingId_weekStart_key" ON "GameRound" ("userId", "paintingId", "weekStart")`)
+  );
+
+  // Hints a signed-in player has opened, so the server can count hints used.
+  await runSafe(prisma, 'HintUnlock', () => prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "HintUnlock" (
+      "id" TEXT NOT NULL PRIMARY KEY,
+      "userId" TEXT NOT NULL,
+      "hintId" TEXT NOT NULL,
+      "paintingId" TEXT NOT NULL,
+      "weekStart" DATETIME NOT NULL,
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `));
+  await runSafe(prisma, 'HintUnlock.unique', () =>
+    prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "HintUnlock_userId_hintId_weekStart_key" ON "HintUnlock" ("userId", "hintId", "weekStart")`)
+  );
+
+  // A Solana transaction can pay for one hint only. Without this, one payment could be
+  // replayed to inflate the prize pool that the weekly payout sends out.
+  await runSafe(prisma, 'HintPayment.txSignature unique', () =>
+    prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "HintPayment_txSignature_key" ON "HintPayment" ("txSignature")`)
+  );
+
   // Migrate: update existing hints with old 0.01 cost to 0.00001
   await runSafe(prisma, 'Hint cost migration', () =>
     prisma.$executeRawUnsafe(`UPDATE "Hint" SET "costSol" = 0.00001 WHERE "costSol" > 0.00001`)
